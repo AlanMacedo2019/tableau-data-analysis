@@ -40,3 +40,7 @@ A rotina lê as duas fontes, valida cabeçalhos, unicidade e coerência das cont
 - [Dados sobre Nível Superior](https://github.com/igorSilCar/dados-nivel-superior): exploração da oferta de cursos e vagas.
 
 A implementação é independente e usa entradas agregadas sintéticas, Python e SQLite.
+
+## Dados públicos da UnDF
+
+Veja [a análise de oferta pública de auxílios no estudo](ESTUDO.md#assistência-estudantil-da-undf-em-dados-públicos) e o [CSV do Edital nº 07/2025](assistencia_undf_oferta_publica.csv). Essa base de vagas é complementar ao painel com dados simulados.
