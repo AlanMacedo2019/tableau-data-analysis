@@ -45,3 +45,19 @@ O [CSV de oferta pública](assistencia_undf_oferta_publica.csv) transcreve o Qua
 O [relatório do SAG da SEEC](https://www.economia.df.gov.br/documents/d/seec/principais-realizacoes-sag-4-bimestre-2025-1-pdf) registra que a oferta passou de **333 para 465 vagas** entre os editais 2024/2025 e 2025/2026, aumento de **132 vagas (39,6%)**. A [Agência Brasília](https://www.agenciabrasilia.df.gov.br/w/publicado-novo-edital-de-auxilios-estudantis-da-undf-1) informou **254 estudantes inicialmente contemplados** no edital anterior. Esse número descreve o alcance inicial em pessoas, enquanto 333 representa vagas de auxílio. Como benefícios podem ser acumulados, a divisão entre os dois números não mede cobertura nem ocupação.
 
 As fontes consultadas não informam contagens comparáveis de elegíveis e atendidos por campus e modalidade. Por isso, a cobertura e a demanda sem atendimento nos CSVs e no painel demonstrativos continuam identificadas como simuladas. O CSV público é uma base complementar e não alimenta esses cálculos.
+
+## O que explica o aumento de 132 vagas
+
+O [comparativo por modalidade](comparativo_auxilios_undf.csv) cruza o Quadro 1 do [edital de 2024, publicado no DODF](https://www.sinj.df.gov.br/sinj/Diario/6c038aef-0b10-32e5-b70f-1ce6f6785ebe/DODF%20123%2001-07-2024%20INTEGRA%20%281%29.pdf), com o Quadro 1 do [Edital UnDF nº 07/2025](https://universidade.df.gov.br/documents/9295213/40036598/Versao_LeituraEdital2025-1.pdf). Os dois quadros somam, respectivamente, 333 e 465 vagas.
+
+| Modalidade | 2024/2025 | 2025/2026 | Vagas adicionais |
+|---|---:|---:|---:|
+| Permanência | 250 | 310 | +60 |
+| Saúde mental | 50 | 80 | +30 |
+| Transporte | 25 | 60 | +35 |
+| Creche | 8 | 15 | +7 |
+| **Total** | **333** | **465** | **+132** |
+
+Permanência teve a maior expansão absoluta (+60 vagas, 45,5% do acréscimo total). Transporte teve a maior expansão relativa (+140%, de 25 para 60). A participação de Permanência na oferta total caiu de 75,1% para 66,7%, mesmo com aumento de vagas na modalidade. Para a gestão, isso permite discutir onde houve concentração do crescimento e quais modalidades merecem acompanhamento de demanda.
+
+Multiplicar vagas por valor mensal nominal produz um cenário de preenchimento integral. O total mensal teórico passa de R$ 201.380 para R$ 271.875, uma diferença de R$ 70.495. O cenário desconsidera pagamentos proporcionais, vagas ociosas e alterações durante a execução. Os valores representam capacidade nominal, sem medir despesa realizada, beneficiários únicos ou impacto sobre evasão.
