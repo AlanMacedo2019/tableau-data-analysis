@@ -29,6 +29,12 @@
 
 ---
 
+## Assistência estudantil na UnDF
+
+**333 → 465 vagas ofertadas (+39,6%)** entre os editais 2024/2025 e 2025/2026. O case inclui fontes oficiais, conferência em Python e painel com a distribuição por modalidade.
+
+**[Abrir o estudo e o painel de assistência estudantil](projects/gestao-ensino-superior/README.md)**
+
 ## Destaques
 
 | | |
