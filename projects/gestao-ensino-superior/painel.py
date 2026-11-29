@@ -6,6 +6,7 @@ from html import escape
 from pathlib import Path
 
 from pipeline import BASE, executar
+from oferta_publica import gerar_oferta_publica
 
 
 def tabela(pasta, nome, campos):
@@ -24,7 +25,8 @@ def tabela(pasta, nome, campos):
     return f"<table><thead><tr>{cabecalho}</tr></thead><tbody>{''.join(linhas)}</tbody></table>"
 
 
-def gerar(pasta):
+def gerar(pasta, origem):
+    oficial = gerar_oferta_publica(origem)
     ocupacao = tabela(pasta, "ocupacao", [
         ("semestre", "Semestre"), ("campus", "Campus"), ("vagas", "Vagas"),
         ("ingressantes", "Ingressantes"), ("matriculas_ativas", "Matrículas ativas"),
@@ -50,12 +52,25 @@ section{{background:white;padding:1.25rem;margin-bottom:1.25rem;border:1px solid
 table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}
 th,td{{padding:.6rem;text-align:left;border-bottom:1px solid #dbe6e7}}
 th{{background:#e3f3ef;color:#15473e}}
+.label{{font-size:.78rem;font-weight:750;letter-spacing:.09em;color:#176357}}
+.metrics{{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.75rem}}
+.metrics div{{background:#e3f3ef;border-radius:8px;padding:1rem}}
+.metrics strong{{display:block;font-size:clamp(1.7rem,4vw,2.5rem);color:#124e42}}
+.metrics span,.sources{{font-size:.92rem}}
+.bars{{list-style:none;padding:0;display:grid;gap:1rem}}
+.row{{display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap}}
+.track{{height:9px;background:#edf3f3;border-radius:6px;margin-top:.35rem}}
+.track i{{display:block;height:100%;background:#13846f;border-radius:6px}}
+a{{color:#086653}}
 </style>
 <header>
-<h1>Indicadores de gestão universitária</h1>
-<p>Demonstração de portfólio com dados exclusivamente fictícios.</p>
+<h1>Dados para a gestão universitária</h1>
+<p>Oferta de auxílios na UnDF e demonstração de indicadores de gestão</p>
 </header>
 <main>
+{oficial}
+<h2>Simulação com dados fictícios</h2>
+<p>Os cenários por campus abaixo ilustram o método e usam bases sintéticas.</p>
 <section><h2>Oferta e ingresso</h2>
 <p>Ocupação é a razão entre o total de ingressantes e o total de vagas ofertadas no semestre e campus.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Tabela de ocupação">{ocupacao}</div></section>
@@ -73,5 +88,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     executar(args.entrada, args.saida)
     destino = args.saida / "painel.html"
-    destino.write_text(gerar(args.saida), encoding="utf-8")
+    destino.write_text(gerar(args.saida, args.entrada), encoding="utf-8")
     print(destino.resolve())
