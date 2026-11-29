@@ -13,12 +13,41 @@ section{background:white;padding:1.25rem;margin-bottom:1.25rem;border:1px solid 
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:.6rem;text-align:left;border-bottom:1px solid #dbe6e7}
 th{background:#e3f3ef;color:#15473e}
+.label{font-size:.78rem;font-weight:750;letter-spacing:.09em;color:#176357}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.75rem}
+.metrics div{background:#e3f3ef;border-radius:8px;padding:1rem}
+.metrics strong{display:block;font-size:clamp(1.7rem,4vw,2.5rem);color:#124e42}
+.metrics span,.sources{font-size:.92rem}
+.bars{list-style:none;padding:0;display:grid;gap:1rem}
+.row{display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.track{height:9px;background:#edf3f3;border-radius:6px;margin-top:.35rem}
+.track i{display:block;height:100%;background:#13846f;border-radius:6px}
+a{color:#086653}
 </style>
 <header>
-<h1>Indicadores de gestão universitária</h1>
-<p>Demonstração de portfólio com dados exclusivamente fictícios.</p>
+<h1>Dados para a gestão universitária</h1>
+<p>Oferta de auxílios na UnDF e demonstração de indicadores de gestão</p>
 </header>
 <main>
+
+<section class="oficial" aria-labelledby="oficial">
+<p class="label">DADOS PÚBLICOS · OFERTA POR EDITAL</p>
+<h2 id="oficial">Assistência estudantil na UnDF</h2>
+<div class="metrics">
+<div><strong>333 → 465</strong><span>Vagas ofertadas · 2024/2025 → 2025/2026</span></div>
+<div><strong>+132</strong><span>Vagas ofertadas</span></div>
+<div><strong>39,6%</strong><span>Variação no período</span></div>
+</div>
+<h3>Distribuição das 465 vagas no ciclo 2025/2026</h3>
+<ul class="bars"><li><div class="row"><strong>Permanência</strong><span>310 vagas · R$ 660,00/mês</span></div><div class="track" aria-hidden="true"><i style="width:100.00%"></i></div></li><li><div class="row"><strong>Saúde mental</strong><span>80 vagas · R$ 450,00/mês</span></div><div class="track" aria-hidden="true"><i style="width:25.81%"></i></div></li><li><div class="row"><strong>Transporte</strong><span>60 vagas · R$ 400,00/mês</span></div><div class="track" aria-hidden="true"><i style="width:19.35%"></i></div></li><li><div class="row"><strong>Creche</strong><span>15 vagas · R$ 485,00/mês</span></div><div class="track" aria-hidden="true"><i style="width:4.84%"></i></div></li></ul>
+<p><strong>Leitura para a gestão.</strong> A oferta ampliada ajuda a planejar capacidade e orçamento.
+Para medir cobertura, faltam contagens comparáveis de elegíveis e atendidos.</p>
+<p class="sources">Fontes: <a href="https://universidade.df.gov.br/documents/9295213/40036598/Versao_LeituraEdital2025-1.pdf">Edital UnDF nº 07/2025, Quadro 1</a>
+ · <a href="https://www.economia.df.gov.br/documents/d/seec/principais-realizacoes-sag-4-bimestre-2025-1-pdf">Relatório do SAG da SEEC</a>.</p>
+</section>
+
+<h2>Simulação com dados fictícios</h2>
+<p>Os cenários por campus abaixo ilustram o método e usam bases sintéticas.</p>
 <section><h2>Oferta e ingresso</h2>
 <p>Ocupação é a razão entre o total de ingressantes e o total de vagas ofertadas no semestre e campus.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Tabela de ocupação"><table><thead><tr><th scope='col'>Semestre</th><th scope='col'>Campus</th><th scope='col'>Vagas</th><th scope='col'>Ingressantes</th><th scope='col'>Matrículas ativas</th><th scope='col'>Ocupação</th></tr></thead><tbody><tr><td>2024.1</td><td>Campus A</td><td>50</td><td>45</td><td>85</td><td>90,00%</td></tr><tr><td>2024.1</td><td>Campus B</td><td>30</td><td>20</td><td>46</td><td>66,67%</td></tr><tr><td>2024.2</td><td>Campus A</td><td>50</td><td>50</td><td>102</td><td>100,00%</td></tr><tr><td>2024.2</td><td>Campus B</td><td>30</td><td>18</td><td>49</td><td>60,00%</td></tr></tbody></table></div></section>
