@@ -2,6 +2,14 @@
 
 Projeto de portfólio inspirado na atuação de Alan Macedo na UnDF com implantação de sistemas acadêmicos, BI e assistência estudantil. **Todos os CSVs e resultados são fictícios.** Os indicadores ilustram perguntas de gestão. A implementação e os números desta demonstração não são registros históricos da UnDF.
 
+## Leia o estudo
+
+- [Estudo completo: método, resultados e decisões de gestão](ESTUDO.md)
+- [Código do pipeline](pipeline.py) e [gerador do painel](painel.py)
+- Resultados reproduzidos: [ocupação](indicadores/ocupacao.csv) e [cobertura](indicadores/cobertura.csv)
+
+Para abrir o painel no navegador, execute `py .\\painel.py` no Windows ou `python3 painel.py` em Linux/macOS e abra `indicadores/painel.html`.
+
 ## Perguntas que os dados ajudam a responder
 
 | Pipeline | Granularidade da entrada | Indicador e uso |
