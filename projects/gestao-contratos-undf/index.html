@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#27306E"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>UnDF · Gestão de Contratos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --navy:#27306E; --md:#2062AF; --mc:#3777BC; --cl:#4495D1; --gl:#90CEF1;
+  --bg:#EEF2F7; --s1:#FFFFFF; --s2:#F4F7FB; --s3:#E4ECF4;
+  --bd:#CBD8E8; --txt:#1A2236; --mut:#5E7A99;
+  --danger:#C0392B; --warn:#A0610A;
+  --sh:0 1px 3px rgba(39,48,110,.06),0 4px 14px rgba(39,48,110,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:'Jost',sans-serif;font-size:14px;min-height:100vh}
+.hd{background:var(--navy);border-bottom:3px solid var(--md);padding:0 36px;
+  display:flex;align-items:stretch;justify-content:space-between;
+  position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(39,48,110,.3)}
+.hd::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--navy),var(--md),var(--mc),var(--cl),var(--gl))}
+.hl{display:flex;align-items:center;gap:16px;padding:15px 0}
+.logo{width:40px;height:40px;flex-shrink:0}
+.ht{font-size:1rem;font-weight:700;color:#fff;line-height:1.2}
+.ht span{color:var(--gl)}
+.hsub{font-family:'Raleway',sans-serif;font-weight:300;font-size:.6rem;color:rgba(144,206,241,.75);margin-top:2px}
+.hr{display:flex;align-items:center}
+.hs{padding:0 20px;border-left:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;justify-content:center;height:100%}
+.hs .l{font-family:'Raleway',sans-serif;font-weight:300;font-size:.55rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(144,206,241,.75)}
+.hs .v{font-size:.88rem;font-weight:700;color:#fff;margin-top:2px}
+.fbar{background:#fff;border-bottom:1px solid var(--bd);padding:12px 36px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  box-shadow:0 1px 4px rgba(39,48,110,.05)}
+
+.fgroup{display:flex;flex-direction:column;gap:3px;min-width:0}
+.flbl{font-family:'Raleway',sans-serif;font-weight:600;font-size:.55rem;
+  text-transform:uppercase;letter-spacing:.12em;color:var(--navy);
+  white-space:nowrap}
+
+/* ── DROPDOWN ── */
+.dd{position:relative}
+.dd-btn{
+  background:#fff;border:1px solid var(--bd);border-radius:7px;
+  padding:7px 14px;padding-right:30px;
+  font-family:'Jost',sans-serif;font-size:.78rem;font-weight:500;
+  color:var(--txt);cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+  min-width:160px;max-width:240px;
+  transition:all .15s;text-align:left;position:relative;
+}
+.dd-btn:hover{border-color:var(--cl);background:rgba(68,149,209,.04)}
+.dd.open .dd-btn{border-color:var(--md);box-shadow:0 0 0 3px rgba(32,98,175,.12)}
+.dd-btn span:first-child{
+  flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
+}
+.dd-arrow{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  color:var(--mut);font-size:.65rem;transition:transform .2s;
+}
+.dd.open .dd-arrow{transform:translateY(-50%) rotate(180deg);color:var(--md)}
+
+/* Indicador de filtro ativo no botão */
+.dd-btn.active{
+  background:var(--md);border-color:var(--md);color:#fff;font-weight:600;
+}
+.dd-btn.active .dd-arrow{color:#fff}
+.dd-btn.active:hover{background:var(--mc)}
+
+.dd-menu{
+  display:none;
+  position:absolute;top:calc(100% + 4px);left:0;
+  background:#fff;border:1px solid var(--bd);border-radius:8px;
+  box-shadow:0 8px 32px rgba(39,48,110,.18);
+  min-width:100%;max-width:340px;
+  max-height:320px;overflow-y:auto;
+  z-index:50;padding:4px;
+  animation:ddPop .18s ease;
+}
+@keyframes ddPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.dd.open .dd-menu{display:block}
+
+.dd-item{
+  padding:8px 14px;font-family:'Jost',sans-serif;font-size:.76rem;
+  color:var(--txt);cursor:pointer;border-radius:5px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  transition:background .12s;white-space:nowrap;
+}
+.dd-item:hover{background:var(--s2)}
+.dd-item.sel{background:rgba(68,149,209,.12);color:var(--md);font-weight:600}
+.dd-item.sel::after{content:'✓';color:var(--md);font-weight:700;font-size:.85rem}
+.dd-item-count{
+  font-family:'Raleway',sans-serif;font-size:.62rem;font-weight:300;
+  color:var(--mut);margin-left:auto;background:var(--s3);
+  padding:1px 7px;border-radius:99px;
+}
+.dd-item.sel .dd-item-count{background:rgba(32,98,175,.15);color:var(--md)}
+
+.dd-search{
+  padding:6px 10px;border-bottom:1px solid var(--bd);
+  margin:-4px -4px 4px -4px;background:var(--s2);border-radius:8px 8px 0 0;
+}
+.dd-search input{
+  width:100%;border:1px solid var(--bd);border-radius:5px;
+  padding:5px 10px;font-family:'Jost',sans-serif;font-size:.74rem;
+  color:var(--txt);background:#fff;outline:none;
+}
+.dd-search input:focus{border-color:var(--cl)}
+
+/* Botões de ação */
+.dd-refresh,.dd-clear{
+  align-self:flex-end;
+  background:#fff;border:1px solid var(--bd);border-radius:7px;
+  padding:7px 14px;color:var(--mut);
+  font-family:'Jost',sans-serif;font-size:.74rem;font-weight:500;
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.dd-refresh:hover{border-color:var(--cl);color:var(--md);background:rgba(68,149,209,.05)}
+.dd-clear{border-color:#FECACA;color:#C0392B}
+.dd-clear:hover{background:#FEF2F2;border-color:#F87171}
+.dd-refresh{margin-left:auto}
+
+@media (max-width:900px){
+  .fbar{padding:10px 18px;gap:10px}
+  .fgroup{flex:1 1 calc(50% - 5px);min-width:0}
+  .dd-btn{min-width:100%;font-size:.72rem;padding:6px 12px;padding-right:26px}
+  .dd-refresh{margin-left:0;flex:1;text-align:center}
+  .dd-clear{flex:1;text-align:center}
+}
+@media (max-width:600px){
+  .fbar{padding:10px 14px;gap:8px}
+  .fgroup{flex:1 1 100%}
+  .dd-refresh-text{display:none}
+}
+#loading{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:65vh;gap:14px;color:var(--mut);font-family:'Raleway',sans-serif;font-size:.8rem}
+.spin{width:38px;height:38px;border:3px solid var(--bd);border-top-color:var(--md);
+  border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#err{display:none;text-align:center;padding:60px 20px;color:var(--mut);
+  font-family:'Raleway',sans-serif;font-size:.82rem}
+#err a{color:var(--md);text-decoration:none;font-weight:600;cursor:pointer}
+.wrap{max-width:1380px;margin:0 auto;padding:22px 32px 60px}
+.sec{font-family:'Raleway',sans-serif;font-weight:600;font-size:.58rem;text-transform:uppercase;
+  letter-spacing:.18em;color:var(--navy);display:flex;align-items:center;gap:10px;
+  margin-bottom:12px;margin-top:26px}
+.sec::before{content:'';width:12px;height:2px;background:var(--md);flex-shrink:0}
+.sec::after{content:'';flex:1;height:1px;background:var(--bd)}
+.krow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:#fff;border:1px solid var(--bd);border-top:3px solid var(--c,var(--cl));
+  border-radius:10px;padding:16px 18px;box-shadow:var(--sh);
+  transition:box-shadow .2s,transform .15s}
+.kpi:hover{box-shadow:0 4px 20px rgba(39,48,110,.13);transform:translateY(-2px)}
+.kl{font-family:'Raleway',sans-serif;font-weight:500;font-size:.58rem;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:6px}
+.kv{font-size:1.55rem;font-weight:800;color:var(--c,var(--cl));letter-spacing:-.04em;line-height:1}
+.ksub{font-family:'Raleway',sans-serif;font-weight:300;font-size:.6rem;color:var(--mut);margin-top:5px}
+.arow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.alrt{border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:12px;
+  border:1px solid;box-shadow:var(--sh)}
+.aic{font-size:1.4rem;flex-shrink:0}
+.an{font-size:1.5rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.ad{font-family:'Raleway',sans-serif;font-weight:300;font-size:.7rem;
+  color:var(--mut);margin-top:3px;line-height:1.5}
+.ad strong{font-weight:600}
+.ar {background:#FEF2F2;border-color:#FECACA} .ar  .an{color:#C0392B}
+.ao {background:#FFFBEB;border-color:#FDE68A} .ao  .an{color:#A0610A}
+.ab {background:#EFF6FF;border-color:#BFDBFE} .ab  .an{color:var(--md)}
+.an2{background:#EEF2FF;border-color:#C7D2FE} .an2 .an{color:var(--navy)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.full{grid-column:1/-1}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;
+  padding:20px 22px;box-shadow:var(--sh)}
+.ctit{font-size:.86rem;font-weight:600;color:var(--txt);margin-bottom:3px}
+.csub{font-family:'Raleway',sans-serif;font-weight:300;font-size:.6rem;
+  color:var(--mut);margin-bottom:16px}
+.h240{height:240px;position:relative} .h260{height:260px;position:relative} .h300{height:300px;position:relative}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.75rem}
+thead{background:var(--s2)}
+thead th{font-family:'Raleway',sans-serif;font-weight:600;font-size:.58rem;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--navy);
+  padding:9px 12px;text-align:left;border-bottom:2px solid var(--bd);white-space:nowrap}
+tbody tr:hover{background:var(--s2)}
+tbody td{padding:8px 12px;border-bottom:1px solid var(--bd);
+  white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+td.num{font-family:'Raleway',sans-serif;font-weight:600;text-align:right;color:var(--md)}
+.chip{padding:2px 9px;border-radius:999px;font-size:.6rem;font-weight:600;display:inline-block}
+.ok {background:#DBEAFE;color:#1D4ED8} .fin{background:#D1FAE5;color:#065F46}
+.red{background:#FEE2E2;color:#991B1B} .wrn{background:#FEF3C7;color:#92400E}
+.mt {background:#F1F5F9;color:var(--mut)} .nvy{background:#E0E7FF;color:var(--navy)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.ani{animation:fadeUp .28s ease forwards}
+
+/* ═══ ELEMENTOS CLICÁVEIS ═══ */
+.clickable{cursor:pointer;position:relative;transition:all .15s}
+.clickable:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(39,48,110,.15)}
+.clickable::after{
+  content:'👁 clique para detalhes';
+  position:absolute;bottom:8px;right:12px;
+  font-family:'Raleway',sans-serif;font-size:.55rem;font-weight:500;
+  color:var(--md);opacity:0;transition:opacity .2s;
+  background:rgba(68,149,209,.08);padding:3px 8px;border-radius:4px;
+  letter-spacing:.04em;
+}
+.clickable:hover::after{opacity:1}
+
+/* ═══ MODAL ═══ */
+.modal-bg{
+  display:none;position:fixed;inset:0;
+  background:rgba(26,34,54,.65);backdrop-filter:blur(4px);
+  z-index:1000;align-items:center;justify-content:center;
+  padding:20px;animation:fadeIn .2s ease;
+}
+.modal-bg.open{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:#fff;border-radius:12px;
+  width:100%;max-width:1100px;max-height:90vh;
+  display:flex;flex-direction:column;
+  box-shadow:0 25px 80px rgba(0,0,0,.4);
+  animation:popIn .28s cubic-bezier(.2,.9,.3,1.3);overflow:hidden;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-h{
+  padding:18px 24px;border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  background:linear-gradient(135deg,var(--navy),var(--md));color:#fff;
+}
+.modal-h-l{flex:1;min-width:0}
+.modal-t{font-size:1rem;font-weight:700;letter-spacing:-.01em}
+.modal-s{font-family:'Raleway',sans-serif;font-size:.68rem;font-weight:300;color:rgba(144,206,241,.9);margin-top:2px}
+.modal-stats{display:flex;gap:16px;padding:12px 24px;background:var(--s2);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.modal-stat{flex:1;min-width:130px}
+.modal-stat .l{font-family:'Raleway',sans-serif;font-size:.55rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);font-weight:500}
+.modal-stat .v{font-size:1rem;font-weight:700;color:var(--md);margin-top:2px}
+.modal-close{
+  width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.2);color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:1.1rem;transition:all .15s;flex-shrink:0;
+}
+.modal-close:hover{background:rgba(255,255,255,.28);transform:rotate(90deg)}
+.modal-body{flex:1;overflow-y:auto;padding:0}
+.modal-body table{width:100%;font-size:.72rem}
+.modal-body thead{background:var(--s2);position:sticky;top:0;z-index:1}
+.modal-body thead th{padding:10px 14px;font-size:.58rem}
+.modal-body tbody td{padding:9px 14px;max-width:280px}
+.modal-empty{text-align:center;padding:48px 20px;color:var(--mut);font-family:'Raleway',sans-serif;font-size:.82rem}
+.modal-empty-ic{font-size:2.5rem;margin-bottom:10px;opacity:.4}
+
+@media (max-width:700px){
+  .modal-bg{padding:0;align-items:stretch}
+  .modal{max-height:100vh;border-radius:0;max-width:100%}
+  .modal-h{padding:14px 16px;flex-wrap:wrap}
+  .modal-t{font-size:.9rem}
+  .modal-stats{padding:10px 16px;gap:10px}
+  .modal-stat{min-width:calc(50% - 10px)}
+  .modal-stat .v{font-size:.86rem}
+  .modal-body table{font-size:.64rem;min-width:700px}
+  .modal-body thead th{padding:7px 10px}
+  .modal-body tbody td{padding:7px 10px;max-width:180px}
+}
+
+footer{text-align:center;font-family:'Raleway',sans-serif;font-weight:300;font-size:.6rem;
+  color:var(--mut);padding:20px 0 40px;border-top:1px solid var(--bd);margin-top:40px}
+footer span{color:var(--md);font-weight:600}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVO
+   ═══════════════════════════════════════════════════════════ */
+
+/* Tablets e notebooks — até 1280px */
+@media (max-width:1280px){
+  .hd{padding:0 24px}
+  .hs{padding:0 14px}
+  .hs .v{font-size:.8rem}
+  .hs .l{font-size:.52rem}
+  .wrap{padding:20px 24px 50px}
+  .krow{grid-template-columns:repeat(3,1fr)}
+  .arow{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:1fr 1fr}
+}
+
+/* Tablets pequenos — até 900px */
+@media (max-width:900px){
+  .hd{padding:0 18px;flex-wrap:wrap}
+  .hl{padding:12px 0;flex:1 1 auto;min-width:0}
+  .logo{width:34px;height:34px}
+  .ht{font-size:.9rem}
+  .hsub{font-size:.55rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hr{display:flex;width:100%;border-top:1px solid rgba(255,255,255,.1);padding:8px 0}
+  .hs{padding:6px 12px;border-left:none;flex:1;text-align:center}
+  .hs:first-child{padding-left:0}
+  .hs+.hs{border-left:1px solid rgba(255,255,255,.1)}
+  .hs .l{font-size:.5rem}
+  .hs .v{font-size:.82rem}
+  .fbar{padding:10px 18px;gap:6px}
+  .flbl{font-size:.56rem;letter-spacing:.12em}
+  .byr{padding:4px 10px;font-size:.72rem}
+  .ftag{margin-left:0;flex-basis:100%;text-align:center;margin-top:4px}
+  .wrap{padding:18px 18px 40px}
+  .sec{font-size:.55rem;letter-spacing:.15em}
+  .krow{grid-template-columns:repeat(2,1fr);gap:10px}
+  .kpi{padding:14px 16px}
+  .kl{font-size:.55rem}
+  .kv{font-size:1.4rem}
+  .ksub{font-size:.56rem}
+  .arow{grid-template-columns:repeat(2,1fr);gap:10px}
+  .alrt{padding:12px 14px;gap:10px}
+  .aic{font-size:1.3rem}
+  .an{font-size:1.35rem}
+  .ad{font-size:.66rem;line-height:1.4}
+  .g2,.g3{grid-template-columns:1fr;gap:12px}
+  .card{padding:16px 18px}
+  .ctit{font-size:.82rem}
+  .csub{font-size:.58rem}
+  .h220,.h240,.h260,.h300{height:260px}
+  table{font-size:.68rem}
+  thead th{font-size:.55rem;padding:7px 8px}
+  tbody td{padding:7px 8px;max-width:140px}
+  .chip{font-size:.55rem;padding:2px 7px}
+}
+
+/* Celulares — até 600px */
+@media (max-width:600px){
+  .hd{padding:0 14px}
+  .ht{font-size:.82rem}
+  .ht span{display:block;font-size:.72rem;font-weight:600}
+  .hsub{font-size:.52rem}
+  .hs{padding:5px 6px}
+  .hs .l{font-size:.46rem;letter-spacing:.08em}
+  .hs .v{font-size:.74rem}
+  .fbar{padding:8px 12px;gap:5px}
+  .byr{padding:4px 9px;font-size:.68rem;border-radius:5px}
+  .ftag{font-size:.56rem;padding:3px 10px}
+  .wrap{padding:14px 12px 30px}
+  .sec{margin-top:20px;margin-bottom:10px;font-size:.52rem;letter-spacing:.1em}
+  .sec::before{width:8px}
+  .krow{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kpi{padding:12px 14px;border-radius:8px}
+  .kv{font-size:1.2rem}
+  .arow{grid-template-columns:1fr;gap:8px}
+  .alrt{padding:12px;border-radius:8px}
+  .aic{font-size:1.2rem}
+  .an{font-size:1.3rem}
+  .card{padding:14px 14px;border-radius:10px}
+  .ctit{font-size:.76rem}
+  .h220,.h240,.h260,.h300{height:220px}
+  /* Tabela com scroll horizontal em mobile */
+  .tw{margin:0 -14px;padding:0 14px}
+  table{font-size:.62rem;min-width:600px}
+  thead th{font-size:.5rem;padding:6px;letter-spacing:.05em}
+  tbody td{padding:6px;max-width:120px}
+  .chip{font-size:.52rem;padding:2px 6px}
+  footer{font-size:.54rem;padding:16px 12px 30px}
+}
+
+/* Celulares muito pequenos — até 380px */
+@media (max-width:380px){
+  .krow{grid-template-columns:1fr}
+  .ht{font-size:.76rem}
+  .hr{flex-wrap:wrap}
+  .hs{flex:1 1 50%;max-width:50%}
+  .hs:nth-child(3){border-top:1px solid rgba(255,255,255,.08);padding-top:8px;margin-top:4px}
+  .hs:nth-child(4){border-top:1px solid rgba(255,255,255,.08);padding-top:8px;margin-top:4px}
+}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="hl">
+    <svg class="logo" viewBox="0 0 44 44" fill="none">
+      <rect x="2"  y="2"  width="18" height="18" fill="#27306E"/>
+      <rect x="24" y="2"  width="18" height="18" fill="#2062AF"/>
+      <rect x="2"  y="24" width="18" height="18" fill="#3777BC"/>
+      <rect x="24" y="24" width="18" height="18" fill="#4495D1"/>
+      <rect x="10" y="10" width="24" height="24" fill="#90CEF1" opacity=".2"/>
+      <line x1="22" y1="2"  x2="22" y2="42" stroke="#27306E" stroke-width="2.5"/>
+      <line x1="2"  y1="22" x2="42" y2="22" stroke="#27306E" stroke-width="2.5"/>
+    </svg>
+    <div>
+      <div class="ht">UnDF · <span>Gestão de Contratos</span></div>
+      <div class="hsub" style="font-weight:700">Demonstração de portfólio · Dados fictícios</div>
+      <div class="hsub" id="hdsub">Universidade do Distrito Federal · carregando…</div>
+    </div>
+  </div>
+  <div class="hr">
+    <div class="hs"><div class="l">Contratos</div><div class="v" id="hd-tot">—</div></div>
+    <div class="hs"><div class="l">Valor Contratado</div><div class="v" id="hd-con">—</div></div>
+    <div class="hs"><div class="l">Vigências Expiradas</div><div class="v" id="hd-exp">—</div></div>
+    <div class="hs"><div class="l">Em Execução</div><div class="v" id="hd-exec">—</div></div>
+  </div>
+</div>
+
+<div class="fbar">
+  <div class="fgroup">
+    <label class="flbl">Ano</label>
+    <div class="dd" id="dd-ano">
+      <button class="dd-btn" onclick="toggleDD('dd-ano')">
+        <span id="dd-ano-label">Todos os anos</span>
+        <span class="dd-arrow">▾</span>
+      </button>
+      <div class="dd-menu" id="dd-ano-menu"></div>
+    </div>
+  </div>
+
+  <div class="fgroup">
+    <label class="flbl">Instrumento</label>
+    <div class="dd" id="dd-ins">
+      <button class="dd-btn" onclick="toggleDD('dd-ins')">
+        <span id="dd-ins-label">Todos</span>
+        <span class="dd-arrow">▾</span>
+      </button>
+      <div class="dd-menu" id="dd-ins-menu"></div>
+    </div>
+  </div>
+
+  <div class="fgroup">
+    <label class="flbl">Aquisição</label>
+    <div class="dd" id="dd-aqu">
+      <button class="dd-btn" onclick="toggleDD('dd-aqu')">
+        <span id="dd-aqu-label">Todos</span>
+        <span class="dd-arrow">▾</span>
+      </button>
+      <div class="dd-menu" id="dd-aqu-menu"></div>
+    </div>
+  </div>
+
+  <button class="dd-refresh" onclick="init()" title="Recarregar os dados">
+    ↻ <span class="dd-refresh-text">Atualizar</span>
+  </button>
+
+  <button class="dd-clear" id="dd-clear" onclick="clearFilters()" style="display:none" title="Limpar todos os filtros">
+    ✕ Limpar filtros
+  </button>
+</div>
+
+<div id="loading"><div class="spin"></div><span>Carregando dados…</span></div>
+<div id="err">
+  <p style="font-size:1.1rem;color:var(--danger);margin-bottom:8px">⚠️ Não foi possível carregar os dados</p>
+  <p id="err-detail">Tente novamente.</p>
+  <p style="margin-top:12px"><a onclick="init()">↺ Tentar novamente</a></p>
+</div>
+
+<div id="dash" style="display:none">
+<div class="wrap">
+
+<div class="sec">Indicadores da Carteira</div>
+<div class="krow">
+  <div class="kpi clickable" style="--c:var(--navy)" onclick="openModal('todos')">
+    <div class="kl">Total de Contratos</div>
+    <div class="kv" id="k-tot">—</div>
+    <div class="ksub" id="k-tot-s">—</div>
+  </div>
+  <div class="kpi" style="--c:var(--cl)">
+    <div class="kl">Valor Total Contratado</div>
+    <div class="kv" id="k-con">—</div>
+    <div class="ksub">com valor informado</div>
+  </div>
+  <div class="kpi clickable" style="--c:var(--mc)" onclick="openModal('execucao')">
+    <div class="kl">Em Execução</div>
+    <div class="kv" id="k-exec">—</div>
+    <div class="ksub" id="k-exec-s">—</div>
+  </div>
+  <div class="kpi clickable" style="--c:var(--danger)" onclick="openModal('expirados')">
+    <div class="kl">Vigências Expiradas</div>
+    <div class="kv" id="k-exp" style="color:var(--danger)">—</div>
+    <div class="ksub" id="k-exp-s">—</div>
+  </div>
+  <div class="kpi clickable" style="--c:var(--warn)" onclick="openModal('penalidade')">
+    <div class="kl">Com Penalidade</div>
+    <div class="kv" id="k-pen" style="color:var(--warn)">—</div>
+    <div class="ksub">status de penalidade</div>
+  </div>
+</div>
+
+<div class="sec">Alertas de Gestão &amp; Riscos</div>
+<div class="arow">
+  <div class="alrt ar clickable" onclick="openModal('expirados')">
+    <div class="aic">⚠️</div>
+    <div>
+      <div class="an" id="a-exp">—</div>
+      <div class="ad">Contratos com <strong style="color:#C0392B">vigência expirada</strong><br><span id="a-expv">—</span></div>
+    </div>
+  </div>
+  <div class="alrt ao clickable" onclick="openModal('penalidade')">
+    <div class="aic">⚖️</div>
+    <div>
+      <div class="an" id="a-pen">—</div>
+      <div class="ad">Com <strong style="color:#A0610A">penalidade</strong> ativa ou em análise</div>
+    </div>
+  </div>
+  <div class="alrt ab clickable" onclick="openModal('gecca')">
+    <div class="aic">📋</div>
+    <div>
+      <div class="an" id="a-gecca">—</div>
+      <div class="ad">Aguardando <strong style="color:var(--md)">finalização GECCA</strong> ou executor</div>
+    </div>
+  </div>
+  <div class="alrt an2 clickable" onclick="openModal('fase')">
+    <div class="aic">🔎</div>
+    <div>
+      <div class="an" id="a-fase">—</div>
+      <div class="ad">Em <strong style="color:var(--navy)">fase inicial</strong> ou de contratação</div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">Carteira de Contratos</div>
+<div class="g3">
+  <div class="card clickable" onclick="handleChartClick('status',event)">
+    <div class="ctit">Status dos Contratos</div>
+    <div class="csub" id="sub-st">distribuição atual · clique em uma fatia</div>
+    <div class="h260"><canvas id="cStatus"></canvas></div>
+  </div>
+  <div class="card clickable" onclick="handleChartClick('modal',event)">
+    <div class="ctit">Modalidade de Contratação</div>
+    <div class="csub">tipo de instrumento legal · clique em uma barra</div>
+    <div class="h260"><canvas id="cModal"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ctit">Evolução Anual — Valor Contratado</div>
+    <div class="csub">soma por ano · R$</div>
+    <div class="h260"><canvas id="cAnual"></canvas></div>
+  </div>
+</div>
+
+<div class="sec">Concentração de Recursos</div>
+<div class="g2">
+  <div class="card clickable" onclick="handleChartClick('area',event)">
+    <div class="ctit">Valor por Unidade Demandante</div>
+    <div class="csub">soma por área interna · clique em uma barra</div>
+    <div class="h300"><canvas id="cAreas"></canvas></div>
+  </div>
+  <div class="card clickable" onclick="handleChartClick('forn',event)">
+    <div class="ctit">Top 10 Fornecedores por Valor</div>
+    <div class="csub">concentração por empresa · clique em uma barra</div>
+    <div class="h300"><canvas id="cForn"></canvas></div>
+  </div>
+</div>
+
+<div class="sec">Detalhamento Técnico</div>
+<div class="g3">
+  <div class="card">
+    <div class="ctit">Tipo de Aquisição</div>
+    <div class="csub">valor por objeto contratado</div>
+    <div class="h240"><canvas id="cTipo"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ctit">Instrumento Formal</div>
+    <div class="csub">NE vs. Contrato</div>
+    <div class="h240"><canvas id="cInstr"></canvas></div>
+  </div>
+  <div class="card clickable" onclick="handleChartClick('vig',event)">
+    <div class="ctit">Situação de Vigência</div>
+    <div class="csub">status de validade · clique em uma fatia</div>
+    <div class="h240"><canvas id="cVig"></canvas></div>
+  </div>
+</div>
+
+<div class="sec">Maiores Contratos</div>
+<div class="card full">
+  <div class="ctit">Relação de Contratos por Valor</div>
+  <div class="csub" id="sub-tbl">top 25</div>
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th>#</th><th>Empresa</th><th>Objeto</th><th>Área</th>
+        <th>Ano</th><th>Modalidade</th><th>Instrumento</th><th>Valor (R$)</th><th>Status</th>
+      </tr></thead>
+      <tbody id="tbl"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- DEBUG PANEL (só aparece com ?debug na URL) -->
+<div id="debug-panel" style="display:none;margin-top:28px;background:#fff;border:2px dashed var(--warn);border-radius:12px;padding:20px">
+  <div style="font-weight:700;color:var(--warn);margin-bottom:10px">🔍 DEBUG · Linhas carregadas para o filtro atual</div>
+  <div id="debug-summary" style="font-family:'Raleway',sans-serif;font-size:.75rem;color:var(--txt);margin-bottom:12px"></div>
+  <div class="tw" style="max-height:400px;overflow-y:auto">
+    <table style="font-size:.7rem">
+      <thead><tr>
+        <th>#</th><th>id_contrato</th><th>fonte_aba</th><th>ano</th><th>empresa</th><th>valor_contrato</th><th>status</th>
+      </tr></thead>
+      <tbody id="debug-tbl"></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+<footer>
+  <span>UnDF</span> · Universidade do Distrito Federal Prof. Jorge Amaury Maia Nunes
+  · Painel de Gestão de Contratos · Cores: Manual da Marca UnDF 2022
+  · Dados fictícios para demonstração
+</footer>
+</div>
+
+<!-- ══ MODAL DE DETALHES ══ -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-h">
+      <div class="modal-h-l">
+        <div class="modal-t" id="modal-t">—</div>
+        <div class="modal-s" id="modal-s">—</div>
+      </div>
+      <div class="modal-close" onclick="closeModal()" title="Fechar (ESC)">✕</div>
+    </div>
+    <div class="modal-stats" id="modal-stats"></div>
+    <div class="modal-body">
+      <div id="modal-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ PALETA ══
+const B={navy:'#27306E',md:'#2062AF',mc:'#3777BC',cl:'#4495D1',gl:'#90CEF1'};
+const PAL=[B.cl,B.mc,B.md,B.navy,B.gl,'#1c254f','#5a8fd4','#c8dff5','#6b9fd4','#3460a0'];
+const hex=(h,a)=>h+Math.round(a*255).toString(16).padStart(2,'0');
+Chart.defaults.color='#5E7A99';
+Chart.defaults.borderColor='rgba(203,216,232,.8)';
+Chart.defaults.font.family="'Raleway',sans-serif";
+Chart.defaults.font.size=11;
+// Cursor pointer ao passar em fatias/barras clicáveis
+Chart.defaults.onHover=function(evt,items,chart){
+  const canvas=chart.canvas;
+  const card=canvas.closest('.card');
+  if(card&&card.classList.contains('clickable')){
+    canvas.style.cursor=items.length>0?'pointer':'default';
+  }
+};
+const GC='rgba(203,216,232,.65)';
+const fmtR=v=>v>=1e6?'R$'+(v/1e6).toFixed(1)+'M':v>=1e3?'R$'+(v/1e3).toFixed(0)+'K':'R$'+v;
+
+// Dados fictícios embutidos (CSV) — nenhum arquivo ou rede necessários para os dados
+const CSV_DATA=`"id_contrato","fonte_aba","ano","empresa","objeto","area_demandante","tipo_contratacao","tipo_instrumento","tipo_aquisicao","status","situacao_vigencia","valor_contrato"
+"001/2022","aba_2022","2022","Planalto Engenharia e Construções","Reforma do bloco de salas de aula","Pró-Reitoria de Graduação","Licitação - Pregão UnDF","Contrato","Serviço","Em execução","Expirada","25306,53"
+"002/2022","aba_2022","2022","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Pró-Reitoria de Desenvolvimento Universitário","Adesão à Ata - PLS - com participante","Contrato","Obra/Engenharia","Em execução","-12","110444,55"
+"003/2022","aba_2022","2022","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Pró-Reitoria de Graduação","Dispensa em razão de valor","Contrato","Serviço","Empresa não quer renovar","Expirada","71549,02"
+"004/2022","aba_2022","2022","Horizonte Tecnologia da Informação S.A.","Aquisição de computadores e periféricos","Núcleo de Infraestrutura","Solicitação de Registro de Preços","Contrato","Serviço","","-12","329303,17"
+"005/2022","aba_2022","2022","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Diretoria Administrativa","Dispensa em razão de valor","NE","Serviço","Em execução","Expirada","29381,81"
+"006/2022","aba_2022","2022","Tecnoverde Laboratórios","Aquisição de reagentes e equipamentos de laboratório","Coordenação de Eventos","Licitação - Pregão SRP","Contrato","Serviço","Finalizado","Expirada","41002,15"
+"007/2022","aba_2022","2022","Fênix Manutenção Predial","Licenças de software de gestão acadêmica","Diretoria de Tecnologia","Dispensa - outros","Contrato","TIC","Finalizado","Expirada","43243,30"
+"008/2022","aba_2022","2022","Ágora Comunicação Visual","Confecção de material gráfico institucional","Pró-Reitoria de Extensão","Licitação - Pregão SRP","NE","Material Permanente","Executor - finalizar","-12","30338,57"
+"009/2022","aba_2022","2022","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Reitoria","Adesão à Ata - PLS - com participante","Contrato","Serviço","Em execução","Expirada","477931,39"
+"010/2022","aba_2022","2022","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Reitoria","Licitação - Pregão SRP","Contrato","TIC","Finalizado","-12","154736,30"
+"011/2022","aba_2022","2022","Lumen Soluções em Energia","Fornecimento de energia solar fotovoltaica","Coordenação de Eventos","Licitação - Pregão SRP","NE","Serviço","Em execução","Expirada","270453,44"
+"012/2022","aba_2022","2022","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Coordenação de Eventos","Solicitação de Registro de Preços","NE","Material de Consumo","Em execução","Expirada","512826,07"
+"013/2022","aba_2022","2022","Planalto Engenharia e Construções","Reforma do bloco de salas de aula","Pró-Reitoria de Graduação","Diárias","NE","Serviço","Em execução","Expirada","317472,27"
+"014/2022","aba_2022","2022","Meridiano Transportes Escolares","Manutenção de áreas verdes do campus","Diretoria de Tecnologia","Dispensa - outros","NE","Serviço","Empresa não quer renovar","Expirada","127628,68"
+"015/2022","aba_2022","2022","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Diretoria de Tecnologia","Inexigibilidade","Contrato","Material Permanente","Em execução","Expirada","146121,43"
+"016/2022","aba_2022","2022","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Diretoria Administrativa","Dispensa em razão de valor","Contrato","Serviço","Executor - finalizar","-12","149684,24"
+"017/2022","aba_2022","2022","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Pró-Reitoria de Graduação","Dispensa em razão de valor","Contrato","Serviço","Em execução","Expirada","25437,12"
+"018/2022","aba_2022","2022","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Pró-Reitoria de Graduação","Inexigibilidade","NE","Obra/Engenharia","GECCA finalizar","Expirada","29331,60"
+"019/2022","aba_2022","2022","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Diretoria Administrativa","Inexigibilidade","Contrato","TIC","Em execução","-12","25672,43"
+"020/2022","aba_2022","2022","Quasar Telecom Ltda","Transporte para aulas de campo","Pró-Reitoria de Extensão","Diárias","NE","Material de Consumo","Finalizado","-12","22504,88"
+"021/2022","aba_2022","2022","Ágora Comunicação Visual","Confecção de material gráfico institucional","Pró-Reitoria de Graduação","Adesão à Ata - PLS - com participante","Contrato","Serviço","Finalizado","Expirada","10147,05"
+"022/2022","aba_2022","2022","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Núcleo de Infraestrutura","Licitação - Pregão UnDF","Contrato","Serviço","Finalizado","Expirada","2767,26"
+"023/2023","aba_2023","2023","Ágora Comunicação Visual","Confecção de material gráfico institucional","Reitoria","Dispensa - outros","NE","TIC","Finalizado","Expirada","41584,22"
+"024/2023","aba_2023","2023","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Diretoria de Tecnologia","Dispensa em razão de valor","Contrato","Material de Consumo","Em execução","Expirada","129296,39"
+"025/2023","aba_2023","2023","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Coordenação de Eventos","Dispensa em razão de valor","Contrato","Serviço","Finalizado","Expirada","299356,86"
+"026/2023","aba_2023","2023","Ágora Comunicação Visual","Confecção de material gráfico institucional","Pró-Reitoria de Graduação","Licitação - Pregão UnDF","NE","Serviço","Em execução","-12","17903,00"
+"027/2023","aba_2023","2023","Ágora Comunicação Visual","Confecção de material gráfico institucional","Coordenação de Eventos","Inexigibilidade","Contrato","TIC","Em execução","-12","577355,09"
+"028/2023","aba_2023","2023","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Pró-Reitoria de Desenvolvimento Universitário","Dispensa em razão de valor","NE","TIC","Finalizado","Expirada","201733,41"
+"029/2023","aba_2023","2023","Horizonte Tecnologia da Informação S.A.","Aquisição de computadores e periféricos","Diretoria Administrativa","Diárias","NE","TIC","Em execução","Expirada","336475,80"
+"030/2023","aba_2023","2023","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Biblioteca Central","Dispensa em razão de valor","NE","Material de Consumo","Finalizado","Expirada","280749,61"
+"031/2023","aba_2023","2023","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Diretoria de Tecnologia","Licitação - Pregão UnDF","Contrato","TIC","Finalizado","Expirada","17718,69"
+"032/2023","aba_2023","2023","Fênix Manutenção Predial","Licenças de software de gestão acadêmica","Reitoria","Inexigibilidade","Contrato","Material Permanente","GECCA finalizar","Expirada","74068,40"
+"033/2023","aba_2023","2023","Ágora Comunicação Visual","Confecção de material gráfico institucional","Diretoria de Tecnologia","Licitação - Pregão UnDF","NE","Serviço","Finalizado","Expirada","81061,09"
+"034/2023","aba_2023","2023","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Diretoria Administrativa","Licitação - Pregão UnDF","Contrato","Material Permanente","Em execução","Expirada","114426,26"
+"035/2023","aba_2023","2023","Biblos Editora e Distribuidora","Aquisição de acervo bibliográfico","Diretoria Administrativa","Adesão à Ata - PLS - com participante","NE","Serviço","Finalizado","Expirada","157712,39"
+"036/2023","aba_2023","2023","Quasar Telecom Ltda","Transporte para aulas de campo","Coordenação de Eventos","Licitação - Pregão UnDF","NE","Serviço","Finalizado","Expirada","92591,01"
+"037/2023","aba_2023","2023","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Núcleo de Infraestrutura","Adesão à Ata - PLS - com participante","Contrato","Serviço","Em execução","Expirada","179336,04"
+"038/2023","aba_2023","2023","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Pró-Reitoria de Graduação","Licitação - Pregão SRP","Contrato","Obra/Engenharia","Finalizado","Expirada","240500,85"
+"039/2023","aba_2023","2023","Orquídea Jardinagem ME","Manutenção preventiva e corretiva predial","Coordenação de Eventos","Diárias","NE","TIC","Executor - finalizar","Expirada","91251,12"
+"040/2023","aba_2023","2023","Quasar Telecom Ltda","Transporte para aulas de campo","Biblioteca Central","Dispensa em razão de valor","Contrato","Material de Consumo","Finalizado","-12","266985,48"
+"041/2023","aba_2023","2023","Orquídea Jardinagem ME","Manutenção preventiva e corretiva predial","Diretoria de Tecnologia","Solicitação de Registro de Preços","Contrato","Serviço","Finalizado","Expirada","104281,10"
+"042/2023","aba_2023","2023","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Diretoria Administrativa","Inexigibilidade","NE","Serviço","Em execução","-12","476079,04"
+"043/2023","aba_2023","2023","Alfa Serviços Gerais Ltda","Prestação de serviços de limpeza e conservação","Núcleo de Infraestrutura","Solicitação de Registro de Preços","NE","Serviço","GECCA finalizar","-12","28536,43"
+"044/2023","aba_2023","2023","Meridiano Transportes Escolares","Manutenção de áreas verdes do campus","Pró-Reitoria de Pesquisa","Diárias","NE","TIC","Finalizado","-12","22422,50"
+"045/2023","aba_2023","2023","Alfa Serviços Gerais Ltda","Prestação de serviços de limpeza e conservação","Diretoria de Tecnologia","Dispensa em razão de valor","Contrato","Material Permanente","GECCA finalizar","Expirada","21506,32"
+"046/2023","aba_2023","2023","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Pró-Reitoria de Extensão","Licitação - Pregão UnDF","NE","Material Permanente","Finalizado","Expirada","37813,46"
+"047/2023","aba_2023","2023","Alfa Serviços Gerais Ltda","Prestação de serviços de limpeza e conservação","Diretoria de Tecnologia","Dispensa em razão de valor","NE","Material Permanente","Finalizado","Expirada","8761,17"
+"048/2023","aba_2023","2023","Planalto Engenharia e Construções","Reforma do bloco de salas de aula","Diretoria Administrativa","Dispensa - outros","NE","Serviço","Em execução","Expirada","228857,36"
+"049/2023","aba_2023","2023","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Diretoria de Tecnologia","Inexigibilidade","NE","Serviço","Em execução","Expirada","770703,96"
+"050/2023","aba_2023","2023","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Pró-Reitoria de Pesquisa","Licitação - Pregão SRP","NE","Serviço","Empresa não quer renovar","-12","243696,07"
+"051/2023","aba_2023","2023","Fênix Manutenção Predial","Licenças de software de gestão acadêmica","Pró-Reitoria de Graduação","Dispensa em razão de valor","NE","Material Permanente","GECCA finalizar","Expirada","342693,81"
+"052/2023","aba_2023","2023","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Diretoria de Tecnologia","Dispensa em razão de valor","NE","TIC","Em execução","-12","53023,15"
+"053/2023","aba_2023","2023","Fênix Manutenção Predial","Licenças de software de gestão acadêmica","Pró-Reitoria de Graduação","Dispensa em razão de valor","Contrato","Serviço","Finalizado","-12","98190,61"
+"054/2023","aba_2023","2023","Tecnoverde Laboratórios","Aquisição de reagentes e equipamentos de laboratório","Pró-Reitoria de Desenvolvimento Universitário","Dispensa em razão de valor","Contrato","Material Permanente","Finalizado","Expirada","96073,58"
+"055/2023","aba_2023","2023","Ágora Comunicação Visual","Confecção de material gráfico institucional","Pró-Reitoria de Desenvolvimento Universitário","Licitação - Pregão SRP","NE","Material de Consumo","Finalizado","Expirada","17534,93"
+"056/2023","aba_2023","2023","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Coordenação de Eventos","Dispensa em razão de valor","NE","Material de Consumo","Em execução","Expirada","53584,13"
+"057/2024","aba_2024","2024","Meridiano Transportes Escolares","Manutenção de áreas verdes do campus","Pró-Reitoria de Graduação","Adesão à Ata - PLS - com participante","Contrato","Serviço","Finalizado","Expirada","43362,56"
+"058/2024","aba_2024","2024","Horizonte Tecnologia da Informação S.A.","Aquisição de computadores e periféricos","Biblioteca Central","Solicitação de Registro de Preços","Contrato","Material de Consumo","Finalizado","Expirada","30614,98"
+"059/2024","aba_2024","2024","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Pró-Reitoria de Pesquisa","Dispensa em razão de valor","NE","Serviço","Penalidade","55","34707,04"
+"060/2024","aba_2024","2024","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Pró-Reitoria de Desenvolvimento Universitário","Adesão à Ata - PLS - com participante","NE","Material Permanente","Em execução","Expirada","83136,56"
+"061/2024","aba_2024","2024","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Núcleo de Infraestrutura","Solicitação de Registro de Preços","Contrato","Material de Consumo","Penalidade","77","75615,81"
+"062/2024","aba_2024","2024","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Pró-Reitoria de Extensão","Diárias","NE","Material de Consumo","Em execução","-85","109324,99"
+"063/2024","aba_2024","2024","Alfa Serviços Gerais Ltda","Prestação de serviços de limpeza e conservação","Núcleo de Infraestrutura","Dispensa - outros","NE","TIC","Em fase de contratação","","321056,73"
+"064/2024","aba_2024","2024","Meridiano Transportes Escolares","Manutenção de áreas verdes do campus","Diretoria Administrativa","Licitação - Pregão SRP","Contrato","TIC","Em fase de contratação","","65604,94"
+"065/2024","aba_2024","2024","Fênix Manutenção Predial","Licenças de software de gestão acadêmica","Coordenação de Eventos","Dispensa - outros","Contrato","Material de Consumo","Em fase inicial","","58419,12"
+"066/2024","aba_2024","2024","Meridiano Transportes Escolares","Manutenção de áreas verdes do campus","Pró-Reitoria de Extensão","Licitação - Pregão SRP","Contrato","Serviço","Em execução","Expirada","349866,71"
+"067/2024","aba_2024","2024","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Biblioteca Central","Diárias","Contrato","Material de Consumo","Em execução","-77","603182,27"
+"068/2024","aba_2024","2024","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Pró-Reitoria de Desenvolvimento Universitário","Licitação - Pregão SRP","NE","Serviço","Em fase inicial","","19490,62"
+"069/2024","aba_2024","2024","Orquídea Jardinagem ME","Manutenção preventiva e corretiva predial","Coordenação de Eventos","Licitação - Pregão UnDF","Contrato","Material Permanente","Finalizado","-12","2426388,02"
+"070/2024","aba_2024","2024","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Reitoria","Dispensa em razão de valor","NE","TIC","Em execução","127","94198,60"
+"071/2024","aba_2024","2024","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Pró-Reitoria de Graduação","Adesão à Ata - PLS - com participante","Contrato","Material de Consumo","GECCA finalizar","-35","51254,16"
+"072/2024","aba_2024","2024","Quasar Telecom Ltda","Transporte para aulas de campo","Diretoria Administrativa","Diárias","NE","TIC","Finalizado","Expirada","27146,64"
+"073/2024","aba_2024","2024","Meridiano Transportes Escolares","Manutenção de áreas verdes do campus","Reitoria","Dispensa em razão de valor","Contrato","Serviço","Em execução","365","288449,17"
+"074/2024","aba_2024","2024","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Núcleo de Infraestrutura","Adesão à Ata - PLS - com participante","NE","Serviço","Finalizado","Expirada","20211,71"
+"075/2024","aba_2024","2024","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Pró-Reitoria de Desenvolvimento Universitário","Licitação - Pregão SRP","Contrato","Serviço","Finalizado","Expirada","20963,09"
+"076/2024","aba_2024","2024","Tecnoverde Laboratórios","Aquisição de reagentes e equipamentos de laboratório","Pró-Reitoria de Desenvolvimento Universitário","Inexigibilidade","NE","Serviço","","-100","95040,81"
+"077/2024","aba_2024","2024","Alfa Serviços Gerais Ltda","Prestação de serviços de limpeza e conservação","Biblioteca Central","Adesão à Ata - PLS - com participante","NE","Material Permanente","Em fase inicial","","174200,51"
+"078/2024","aba_2024","2024","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Pró-Reitoria de Desenvolvimento Universitário","Adesão à Ata - PLS - com participante","Contrato","Serviço","Penalidade","322","157733,53"
+"079/2024","aba_2024","2024","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Coordenação de Eventos","Adesão à Ata - PLS - com participante","Contrato","Material de Consumo","Em fase inicial","","29828,84"
+"080/2024","aba_2024","2024","Lumen Soluções em Energia","Fornecimento de energia solar fotovoltaica","Pró-Reitoria de Pesquisa","Licitação - Pregão SRP","Contrato","Material Permanente","GECCA finalizar","251","294167,75"
+"081/2024","aba_2024","2024","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Pró-Reitoria de Graduação","Licitação - Pregão SRP","NE","Material de Consumo","Em execução","237","26105,35"
+"082/2024","aba_2024","2024","Fênix Manutenção Predial","Licenças de software de gestão acadêmica","Reitoria","Dispensa em razão de valor","NE","Serviço","Penalidade","Expirada","40792,74"
+"083/2024","aba_2024","2024","Fênix Manutenção Predial","Licenças de software de gestão acadêmica","Diretoria Administrativa","Licitação - Pregão UnDF","NE","TIC","Em fase de contratação","","24656,78"
+"084/2024","aba_2024","2024","Planalto Engenharia e Construções","Reforma do bloco de salas de aula","Diretoria de Tecnologia","Inexigibilidade","NE","Material de Consumo","Executor - finalizar","21","756351,22"
+"085/2024","aba_2024","2024","Tecnoverde Laboratórios","Aquisição de reagentes e equipamentos de laboratório","Diretoria de Tecnologia","Dispensa em razão de valor","Contrato","Material de Consumo","Empresa não quer renovar","-57","28185,26"
+"086/2024","aba_2024","2024","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Núcleo de Infraestrutura","Inexigibilidade","NE","Serviço","Finalizado","Expirada","568067,50"
+"087/2024","aba_2024","2024","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Pró-Reitoria de Pesquisa","Dispensa em razão de valor","Contrato","Serviço","Em execução","72","170268,53"
+"088/2024","aba_2024","2024","Planalto Engenharia e Construções","Reforma do bloco de salas de aula","Biblioteca Central","Licitação - Pregão UnDF","NE","Serviço","Em fase inicial","","310538,19"
+"089/2024","aba_2024","2024","Orquídea Jardinagem ME","Manutenção preventiva e corretiva predial","Pró-Reitoria de Graduação","Solicitação de Registro de Preços","Contrato","Serviço","Em execução","Expirada","31558,46"
+"090/2024","aba_2024","2024","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Coordenação de Eventos","Dispensa em razão de valor","NE","Serviço","Finalizado","Expirada","27792,77"
+"091/2024","aba_2024","2024","Planalto Engenharia e Construções","Reforma do bloco de salas de aula","Diretoria Administrativa","Dispensa - outros","Contrato","Serviço","Em fase inicial","","1039119,56"
+"092/2024","aba_2024","2024","Quasar Telecom Ltda","Transporte para aulas de campo","Pró-Reitoria de Graduação","Inexigibilidade","Contrato","Serviço","Em execução","345","47321,28"
+"093/2024","aba_2024","2024","Tecnoverde Laboratórios","Aquisição de reagentes e equipamentos de laboratório","Diretoria de Tecnologia","Adesão à Ata - PLS - com participante","NE","Serviço","Finalizado","Expirada","522984,77"
+"094/2024","aba_2024","2024","Horizonte Tecnologia da Informação S.A.","Aquisição de computadores e periféricos","Pró-Reitoria de Graduação","Licitação - Pregão SRP","NE","Obra/Engenharia","Em execução","119","49817,96"
+"095/2024","aba_2024","2024","Fênix Manutenção Predial","Licenças de software de gestão acadêmica","Diretoria de Tecnologia","Dispensa em razão de valor","Contrato","Serviço","Em execução","360","221659,38"
+"096/2024","aba_2024","2024","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Núcleo de Infraestrutura","Licitação - Pregão UnDF","NE","Serviço","Finalizado","Expirada","121659,27"
+"097/2024","aba_2024","2024","Horizonte Tecnologia da Informação S.A.","Aquisição de computadores e periféricos","Diretoria Administrativa","Dispensa em razão de valor","NE","Serviço","Em fase de contratação","","185910,09"
+"098/2024","aba_2024","2024","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Núcleo de Infraestrutura","Inexigibilidade","Contrato","TIC","Finalizado","Expirada","7355,33"
+"099/2024","aba_2024","2024","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Coordenação de Eventos","Licitação - Pregão UnDF","NE","Serviço","Em execução","387","249973,97"
+"100/2024","aba_2024","2024","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Reitoria","Diárias","Contrato","TIC","Finalizado","-12","732026,05"
+"101/2024","aba_2024","2024","Quasar Telecom Ltda","Transporte para aulas de campo","Pró-Reitoria de Extensão","Dispensa em razão de valor","Contrato","Material de Consumo","Finalizado","-12","27108,67"
+"102/2024","aba_2024","2024","Planalto Engenharia e Construções","Reforma do bloco de salas de aula","Pró-Reitoria de Extensão","Inexigibilidade","Contrato","Serviço","Em fase inicial","","118737,78"
+"103/2024","aba_2024","2024","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Núcleo de Infraestrutura","Licitação - Pregão UnDF","NE","Serviço","Em execução","-121","588067,57"
+"104/2024","aba_2024","2024","Ágora Comunicação Visual","Confecção de material gráfico institucional","Reitoria","Dispensa em razão de valor","Contrato","Material de Consumo","Em execução","264","90683,54"
+"105/2025","aba_2025","2025","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Pró-Reitoria de Extensão","Dispensa em razão de valor","NE","Serviço","Finalizado","Expirada","183567,09"
+"106/2025","aba_2025","2025","Horizonte Tecnologia da Informação S.A.","Aquisição de computadores e periféricos","Biblioteca Central","Licitação - Pregão UnDF","NE","Serviço","GECCA finalizar","370","60856,80"
+"107/2025","aba_2025","2025","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Pró-Reitoria de Graduação","Dispensa em razão de valor","NE","Serviço","Em fase de contratação","","35836,71"
+"108/2025","aba_2025","2025","Lumen Soluções em Energia","Fornecimento de energia solar fotovoltaica","Pró-Reitoria de Pesquisa","Licitação - Pregão UnDF","NE","Serviço","Executor - finalizar","46","466433,09"
+"109/2025","aba_2025","2025","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Coordenação de Eventos","Dispensa em razão de valor","Contrato","Serviço","Em execução","364","175703,51"
+"110/2025","aba_2025","2025","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Coordenação de Eventos","Inexigibilidade","Contrato","Material Permanente","Em execução","75","24115,00"
+"111/2025","aba_2025","2025","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Pró-Reitoria de Extensão","Diárias","NE","Material Permanente","Em execução","Expirada","140988,44"
+"112/2025","aba_2025","2025","Quasar Telecom Ltda","Transporte para aulas de campo","Pró-Reitoria de Desenvolvimento Universitário","Licitação - Pregão SRP","NE","Serviço","Empresa não quer renovar","-97","50025,92"
+"113/2025","aba_2025","2025","Biblos Editora e Distribuidora","Aquisição de acervo bibliográfico","Pró-Reitoria de Desenvolvimento Universitário","Dispensa - outros","NE","Obra/Engenharia","Penalidade","195","37225,30"
+"114/2025","aba_2025","2025","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Reitoria","Dispensa - outros","Contrato","Serviço","Finalizado","Expirada","392281,24"
+"115/2025","aba_2025","2025","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Pró-Reitoria de Pesquisa","Licitação - Pregão SRP","NE","Material de Consumo","Executor - finalizar","337",""
+"116/2025","aba_2025","2025","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Reitoria","Dispensa em razão de valor","NE","Material de Consumo","Em fase inicial","","166212,57"
+"117/2025","aba_2025","2025","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Diretoria Administrativa","Inexigibilidade","Contrato","Material de Consumo","Finalizado","Expirada","135856,05"
+"118/2025","aba_2025","2025","Biblos Editora e Distribuidora","Aquisição de acervo bibliográfico","Biblioteca Central","Inexigibilidade","Contrato","Serviço","","-132","162901,56"
+"119/2025","aba_2025","2025","Alfa Serviços Gerais Ltda","Prestação de serviços de limpeza e conservação","Diretoria de Tecnologia","Adesão à Ata - PLS - com participante","Contrato","Material Permanente","Em execução","326","77513,00"
+"120/2025","aba_2025","2025","Quasar Telecom Ltda","Transporte para aulas de campo","Pró-Reitoria de Extensão","Solicitação de Registro de Preços","Contrato","Serviço","Em execução","74","852849,34"
+"121/2025","aba_2025","2025","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Diretoria Administrativa","Solicitação de Registro de Preços","NE","TIC","Em execução","29","11731,35"
+"122/2025","aba_2025","2025","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Pró-Reitoria de Desenvolvimento Universitário","Adesão à Ata - PLS - com participante","NE","Serviço","Em fase de contratação","","70161,26"
+"123/2025","aba_2025","2025","Biblos Editora e Distribuidora","Aquisição de acervo bibliográfico","Biblioteca Central","Dispensa em razão de valor","Contrato","Obra/Engenharia","Em execução","-117","126678,53"
+"124/2025","aba_2025","2025","Tecnoverde Laboratórios","Aquisição de reagentes e equipamentos de laboratório","Reitoria","Dispensa em razão de valor","NE","Material Permanente","Penalidade","43","171664,58"
+"125/2025","aba_2025","2025","Horizonte Tecnologia da Informação S.A.","Aquisição de computadores e periféricos","Diretoria de Tecnologia","Dispensa em razão de valor","NE","Material de Consumo","Penalidade","-11","36641,54"
+"126/2025","aba_2025","2025","Orquídea Jardinagem ME","Manutenção preventiva e corretiva predial","Pró-Reitoria de Graduação","Dispensa em razão de valor","Contrato","Serviço","Em execução","Expirada","70771,46"
+"127/2025","aba_2025","2025","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Coordenação de Eventos","Licitação - Pregão UnDF","NE","Obra/Engenharia","Em execução","232","50328,83"
+"128/2025","aba_2025","2025","Biblos Editora e Distribuidora","Aquisição de acervo bibliográfico","Núcleo de Infraestrutura","Dispensa em razão de valor","NE","Material de Consumo","Em execução","Expirada",""
+"129/2025","aba_2025","2025","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Diretoria Administrativa","Adesão à Ata - PLS - com participante","Contrato","TIC","Em fase de contratação","","21825,42"
+"130/2025","aba_2025","2025","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Diretoria Administrativa","Licitação - Pregão UnDF","NE","Obra/Engenharia","Finalizado","Expirada","76975,07"
+"131/2025","aba_2025","2025","Orquídea Jardinagem ME","Manutenção preventiva e corretiva predial","Pró-Reitoria de Extensão","Licitação - Pregão UnDF","NE","Serviço","Em execução","182","43201,30"
+"132/2025","aba_2025","2025","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Diretoria de Tecnologia","Adesão à Ata - PLS - com participante","NE","Obra/Engenharia","Penalidade","-46","144566,67"
+"133/2025","aba_2025","2025","Alfa Serviços Gerais Ltda","Prestação de serviços de limpeza e conservação","Pró-Reitoria de Desenvolvimento Universitário","Licitação - Pregão UnDF","Contrato","Serviço","Em execução","Expirada","248194,84"
+"134/2025","aba_2025","2025","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Diretoria de Tecnologia","Adesão à Ata - PLS - com participante","Contrato","TIC","Em execução","217","67015,45"
+"135/2025","aba_2025","2025","Tecnoverde Laboratórios","Aquisição de reagentes e equipamentos de laboratório","Pró-Reitoria de Desenvolvimento Universitário","Diárias","NE","Serviço","Em execução","67","56463,39"
+"136/2025","aba_2025","2025","Biblos Editora e Distribuidora","Aquisição de acervo bibliográfico","Coordenação de Eventos","Dispensa - outros","Contrato","Material de Consumo","Em execução","Expirada",""
+"137/2025","aba_2025","2025","Horizonte Tecnologia da Informação S.A.","Aquisição de computadores e periféricos","Diretoria Administrativa","Dispensa em razão de valor","Contrato","Serviço","Executor - finalizar","-76",""
+"138/2025","aba_2025","2025","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Pró-Reitoria de Graduação","Dispensa - outros","NE","Material de Consumo","Finalizado","Expirada","66251,19"
+"139/2025","aba_2025","2025","Planalto Engenharia e Construções","Reforma do bloco de salas de aula","Diretoria de Tecnologia","Adesão à Ata - PLS - com participante","NE","Serviço","Em execução","313","133693,56"
+"140/2025","aba_2025","2025","Orquídea Jardinagem ME","Manutenção preventiva e corretiva predial","Pró-Reitoria de Desenvolvimento Universitário","Licitação - Pregão UnDF","Contrato","Serviço","Penalidade","-132","56011,31"
+"141/2025","aba_2025","2025","Planalto Engenharia e Construções","Reforma do bloco de salas de aula","Pró-Reitoria de Desenvolvimento Universitário","Diárias","NE","Material Permanente","Em fase de contratação","",""
+"142/2025","aba_2025","2025","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Reitoria","Licitação - Pregão UnDF","NE","Serviço","Em execução","374","357029,16"
+"143/2025","aba_2025","2025","Quasar Telecom Ltda","Transporte para aulas de campo","Biblioteca Central","Adesão à Ata - PLS - com participante","NE","Serviço","Em fase de contratação","","66859,69"
+"144/2025","aba_2025","2025","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Diretoria de Tecnologia","Licitação - Pregão UnDF","NE","Obra/Engenharia","","274","119957,05"
+"145/2025","aba_2025","2025","Lumen Soluções em Energia","Fornecimento de energia solar fotovoltaica","Diretoria de Tecnologia","Licitação - Pregão UnDF","NE","TIC","Em execução","120","147845,81"
+"146/2025","aba_2025","2025","Lumen Soluções em Energia","Fornecimento de energia solar fotovoltaica","Pró-Reitoria de Desenvolvimento Universitário","Inexigibilidade","NE","Serviço","Finalizado","-12","35968,62"
+"147/2025","aba_2025","2025","Quasar Telecom Ltda","Transporte para aulas de campo","Pró-Reitoria de Extensão","Dispensa em razão de valor","NE","Material de Consumo","Em execução","143","432237,35"
+"148/2025","aba_2025","2025","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Reitoria","Diárias","NE","Serviço","Em fase de contratação","","19908,63"
+"149/2025","aba_2025","2025","Meridiano Transportes Escolares","Manutenção de áreas verdes do campus","Coordenação de Eventos","Licitação - Pregão SRP","NE","Serviço","Empresa não quer renovar","169","102454,62"
+"150/2025","aba_2025","2025","Biblos Editora e Distribuidora","Aquisição de acervo bibliográfico","Reitoria","Inexigibilidade","NE","Serviço","Executor - finalizar","208","35323,63"
+"151/2025","aba_2025","2025","Ágora Comunicação Visual","Confecção de material gráfico institucional","Pró-Reitoria de Desenvolvimento Universitário","Licitação - Pregão SRP","Contrato","Serviço","Executor - finalizar","263","132033,78"
+"152/2025","aba_2025","2025","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Pró-Reitoria de Pesquisa","Diárias","NE","TIC","Em execução","223","203373,97"
+"153/2025","aba_2025","2025","Alfa Serviços Gerais Ltda","Prestação de serviços de limpeza e conservação","Núcleo de Infraestrutura","Licitação - Pregão SRP","Contrato","Material Permanente","Em fase inicial","","54292,84"
+"154/2025","aba_2025","2025","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Diretoria de Tecnologia","Licitação - Pregão UnDF","Contrato","Serviço","Finalizado","Expirada","52857,87"
+"155/2025","aba_2025","2025","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Pró-Reitoria de Graduação","Licitação - Pregão UnDF","NE","Serviço","Executor - finalizar","280","42379,32"
+"156/2025","aba_2025","2025","Planalto Engenharia e Construções","Reforma do bloco de salas de aula","Biblioteca Central","Dispensa em razão de valor","Contrato","Material de Consumo","Finalizado","Expirada","12573,83"
+"157/2025","aba_2025","2025","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Pró-Reitoria de Desenvolvimento Universitário","Licitação - Pregão SRP","Contrato","Obra/Engenharia","Em execução","-119","542679,19"
+"158/2025","aba_2025","2025","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Pró-Reitoria de Graduação","Diárias","NE","Serviço","Finalizado","Expirada","130997,53"
+"159/2025","aba_2025","2025","Biblos Editora e Distribuidora","Aquisição de acervo bibliográfico","Diretoria Administrativa","Inexigibilidade","NE","Obra/Engenharia","","Expirada","1413540,80"
+"160/2025","aba_2025","2025","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Pró-Reitoria de Desenvolvimento Universitário","Dispensa - outros","NE","Serviço","Em execução","206","184422,17"
+"161/2026","aba_2026","2026","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Reitoria","Adesão à Ata - PLS - com participante","Contrato","Material Permanente","Finalizado","Expirada","284463,28"
+"162/2026","aba_2026","2026","Alfa Serviços Gerais Ltda","Prestação de serviços de limpeza e conservação","Pró-Reitoria de Extensão","Licitação - Pregão SRP","Contrato","Serviço","Finalizado","-12","58683,35"
+"163/2026","aba_2026","2026","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Pró-Reitoria de Extensão","Dispensa em razão de valor","Contrato","Material Permanente","Em execução","379","1374267,59"
+"164/2026","aba_2026","2026","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Coordenação de Eventos","Licitação - Pregão UnDF","NE","TIC","Finalizado","Expirada","83620,54"
+"165/2026","aba_2026","2026","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Coordenação de Eventos","Licitação - Pregão UnDF","NE","Serviço","Finalizado","Expirada","278064,37"
+"166/2026","aba_2026","2026","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Pró-Reitoria de Extensão","Dispensa em razão de valor","Contrato","Serviço","Finalizado","Expirada","8194925,19"
+"167/2026","aba_2026","2026","Tecnoverde Laboratórios","Aquisição de reagentes e equipamentos de laboratório","Pró-Reitoria de Extensão","Adesão à Ata - PLS - com participante","NE","Material Permanente","Em fase de contratação","","42463,26"
+"168/2026","aba_2026","2026","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Pró-Reitoria de Extensão","Dispensa - outros","Contrato","Serviço","Em execução","Expirada","76720,70"
+"169/2026","aba_2026","2026","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Biblioteca Central","Inexigibilidade","NE","Material de Consumo","Finalizado","Expirada","61654,32"
+"170/2026","aba_2026","2026","Ágora Comunicação Visual","Confecção de material gráfico institucional","Pró-Reitoria de Desenvolvimento Universitário","Licitação - Pregão UnDF","NE","Material Permanente","Finalizado","Expirada","473716,26"
+"171/2026","aba_2026","2026","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Pró-Reitoria de Desenvolvimento Universitário","Licitação - Pregão SRP","NE","Material Permanente","Finalizado","Expirada","34311,53"
+"172/2026","aba_2026","2026","Meridiano Transportes Escolares","Manutenção de áreas verdes do campus","Pró-Reitoria de Pesquisa","Solicitação de Registro de Preços","NE","Material de Consumo","Finalizado","Expirada","78675,97"
+"173/2026","aba_2026","2026","Horizonte Tecnologia da Informação S.A.","Aquisição de computadores e periféricos","Pró-Reitoria de Graduação","Licitação - Pregão SRP","Contrato","Material de Consumo","Em execução","Expirada","152028,20"
+"174/2026","aba_2026","2026","Tecnoverde Laboratórios","Aquisição de reagentes e equipamentos de laboratório","Pró-Reitoria de Pesquisa","Inexigibilidade","Contrato","Serviço","Em execução","374","123258,53"
+"175/2026","aba_2026","2026","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Biblioteca Central","Licitação - Pregão UnDF","NE","Serviço","Finalizado","-12","155956,16"
+"176/2026","aba_2026","2026","Cerrado Viagens e Turismo ME","Fornecimento de passagens aéreas e diárias","Diretoria Administrativa","Licitação - Pregão UnDF","Contrato","Serviço","Em fase inicial","","1224733,84"
+"177/2026","aba_2026","2026","Biblos Editora e Distribuidora","Aquisição de acervo bibliográfico","Biblioteca Central","Dispensa em razão de valor","NE","Material Permanente","","275","176885,86"
+"178/2026","aba_2026","2026","Lumen Soluções em Energia","Fornecimento de energia solar fotovoltaica","Pró-Reitoria de Pesquisa","Licitação - Pregão UnDF","NE","Obra/Engenharia","Em execução","Expirada","839219,66"
+"179/2026","aba_2026","2026","Fênix Manutenção Predial","Licenças de software de gestão acadêmica","Pró-Reitoria de Extensão","Adesão à Ata - PLS - com participante","Contrato","Material Permanente","Em execução","45","23492,86"
+"180/2026","aba_2026","2026","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Diretoria Administrativa","Dispensa em razão de valor","NE","Serviço","Penalidade","256","515282,20"
+"181/2026","aba_2026","2026","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Pró-Reitoria de Graduação","Inexigibilidade","Contrato","Serviço","Em execução","Expirada","1106783,42"
+"182/2026","aba_2026","2026","Lumen Soluções em Energia","Fornecimento de energia solar fotovoltaica","Coordenação de Eventos","Inexigibilidade","NE","Serviço","Finalizado","Expirada",""
+"183/2026","aba_2026","2026","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Pró-Reitoria de Extensão","Licitação - Pregão UnDF","Contrato","Serviço","Em fase inicial","","17063,17"
+"184/2026","aba_2026","2026","Vértice Consultoria Acadêmica","Contratação de consultoria em gestão acadêmica","Diretoria de Tecnologia","Dispensa em razão de valor","Contrato","Material de Consumo","Em execução","146","53937,08"
+"185/2026","aba_2026","2026","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Núcleo de Infraestrutura","Dispensa em razão de valor","Contrato","TIC","Em execução","322","97860,20"
+"186/2026","aba_2026","2026","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Núcleo de Infraestrutura","Adesão à Ata - PLS - com participante","Contrato","Serviço","Finalizado","Expirada","103060,97"
+"187/2026","aba_2026","2026","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Diretoria Administrativa","Licitação - Pregão SRP","Contrato","Serviço","Em execução","Expirada","5055,54"
+"188/2026","aba_2026","2026","Lumen Soluções em Energia","Fornecimento de energia solar fotovoltaica","Biblioteca Central","Licitação - Pregão UnDF","NE","TIC","Em fase inicial","","377982,21"
+"189/2026","aba_2026","2026","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Diretoria de Tecnologia","Dispensa em razão de valor","NE","Material de Consumo","Finalizado","Expirada","173703,63"
+"190/2026","aba_2026","2026","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Pró-Reitoria de Desenvolvimento Universitário","Dispensa em razão de valor","NE","Material de Consumo","Em fase inicial","","517909,71"
+"191/2026","aba_2026","2026","Atlântica Segurança Patrimonial","Serviços de vigilância patrimonial","Pró-Reitoria de Pesquisa","Dispensa em razão de valor","Contrato","Serviço","Em fase inicial","","89446,40"
+"192/2026","aba_2026","2026","Ipê Limpeza e Conservação","Serviço de telefonia e link de internet","Coordenação de Eventos","Licitação - Pregão UnDF","NE","Serviço","Finalizado","Expirada","1686550,82"
+"193/2026","aba_2026","2026","Quasar Telecom Ltda","Transporte para aulas de campo","Coordenação de Eventos","Dispensa em razão de valor","Contrato","Material de Consumo","GECCA finalizar","16","61256,88"
+"194/2026","aba_2026","2026","Quasar Telecom Ltda","Transporte para aulas de campo","Biblioteca Central","Licitação - Pregão UnDF","Contrato","Material Permanente","Em execução","332","39928,98"
+"195/2026","aba_2026","2026","Nova Era Climatização Ltda","Manutenção de aparelhos de ar-condicionado","Pró-Reitoria de Pesquisa","Dispensa em razão de valor","Contrato","Serviço","Em fase inicial","","20564,32"
+"196/2026","aba_2026","2026","Meridiano Transportes Escolares","Manutenção de áreas verdes do campus","Diretoria de Tecnologia","Adesão à Ata - PLS - com participante","NE","Obra/Engenharia","Finalizado","-12","129478,40"
+"197/2026","aba_2026","2026","Pátria Alimentos e Eventos","Coffee break e serviços de buffet para eventos","Pró-Reitoria de Desenvolvimento Universitário","Dispensa em razão de valor","Contrato","Serviço","Em fase de contratação","","1064856,28"
+"198/2026","aba_2026","2026","Sigma Mobiliário Corporativo","Aquisição de mobiliário para salas e auditório","Pró-Reitoria de Pesquisa","Licitação - Pregão UnDF","NE","Serviço","Finalizado","Expirada","88300,31"
+"199/2026","aba_2026","2026","Ágora Comunicação Visual","Confecção de material gráfico institucional","Biblioteca Central","Dispensa - outros","NE","Material Permanente","GECCA finalizar","Expirada","809335,79"
+"200/2026","aba_2026","2026","Quasar Telecom Ltda","Transporte para aulas de campo","Pró-Reitoria de Pesquisa","Adesão à Ata - PLS - com participante","NE","Material Permanente","Em execução","154","106141,31"
+`;
+
+// ══════════════════════════════════════════════════════════════
+//  PARSER CSV ROBUSTO — aceita newlines dentro de campos quoted
+//  Processa caractere por caractere o arquivo inteiro
+// ══════════════════════════════════════════════════════════════
+function parseCSV(raw){
+  const text=raw.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  const out=[];
+  let field='',row=[],inQ=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(c==='"'){
+      if(inQ&&text[i+1]==='"'){field+='"';i++;}
+      else inQ=!inQ;
+    } else if(c===','&&!inQ){
+      row.push(field.trim());field='';
+    } else if(c==='\n'&&!inQ){
+      row.push(field.trim());out.push(row);row=[];field='';
+    } else {
+      field+=c;
+    }
+  }
+  if(field||row.length){row.push(field.trim());out.push(row);}
+  if(out.length<2) return{hdr:[],rows:[]};
+  const hdr=out[0].map(h=>h.replace(/^\uFEFF/,'').toLowerCase().trim());
+  const rows=out.slice(1);
+  return{hdr,rows};
+}
+
+// ══ ACESSO A CAMPO ══
+let HDR=[];
+function col(row,name){
+  const i=HDR.indexOf(name.toLowerCase().trim());
+  if(i<0||i>=row.length) return '';
+  // Trim agressivo: remove BOM, newlines, espaços duplos e espaços nas pontas
+  return (row[i]||'').toString()
+    .replace(/^\uFEFF/,'')
+    .replace(/\n/g,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+function numCol(row,name){
+  const v=col(row,name);
+  if(!v||v===''||v==='-'||v.toLowerCase()==='nan') return 0;
+
+  // Remover tudo que não é dígito, ponto, vírgula ou sinal de menos
+  let s=v.replace(/[^\d.,-]/g,'');
+  if(!s) return 0;
+
+  // Detecção inteligente de formato numérico:
+  //   "22.290.330,65" (pt-BR)  → pontos=milhar, vírgula=decimal
+  //   "22,290,330.65" (en-US)  → vírgulas=milhar, ponto=decimal
+  //   "22290330.65"            → en-US sem separador de milhar
+  //   "22290330,65"            → pt-BR sem separador de milhar
+  //   "22290330"               → inteiro
+  //
+  // Regra: o ÚLTIMO separador (. ou ,) é o decimal; os demais são de milhar.
+
+  const lastDot=s.lastIndexOf('.');
+  const lastComma=s.lastIndexOf(',');
+  let result;
+
+  if(lastDot===-1&&lastComma===-1){
+    // sem separador
+    result=parseFloat(s);
+  } else if(lastDot>lastComma){
+    // último é ponto → formato en-US: remover vírgulas (milhar) e usar ponto como decimal
+    result=parseFloat(s.replace(/,/g,''));
+  } else {
+    // último é vírgula → formato pt-BR: remover pontos (milhar) e trocar vírgula por ponto
+    result=parseFloat(s.replace(/\./g,'').replace(',','.'));
+  }
+
+  return isNaN(result)?0:result;
+}
+
+// ══ NORMALIZAÇÃO (TODOS CASE-INSENSITIVE) ══
+
+// Modalidades — chave = lowercase; valor = forma padronizada
+const MODAL_NORM={
+  'inex':'Inexigibilidade',
+  'inexigibilidade':'Inexigibilidade',
+  'dispensa em razao de valor':'Dispensa por Valor',
+  'dispensa em razão de valor':'Dispensa por Valor',
+  'dispensa - valor':'Dispensa por Valor',
+  'dispensa por valor':'Dispensa por Valor',
+  'dispensa - outros':'Dispensa - Outros',
+  'solicitação de registro de preços':'IRPDF',
+  'adesão à ata - pls - com participante':'Adesão à Ata',
+  'adesão à ata':'Adesão à Ata',
+  'pls':'IRPDF',
+  'tipo de contratação':'Não Informado',
+  'licitação - pregão para srp':'Licitação - Pregão SRP',
+  'licitação - pregão srp':'Licitação - Pregão SRP',
+  'licitação - pregão undf':'Licitação - Pregão UnDF',
+  'licitação':'Licitação',
+  'irpdf':'IRPDF',
+  'diária':'Diárias',
+  'diárias':'Diárias'
+};
+function normModal(v){
+  if(!v||v.toLowerCase()==='nan') return 'Não Informado';
+  const k=v.toLowerCase().trim();
+  return MODAL_NORM[k]||v.trim();
+}
+
+// Status — normalização case-insensitive + sinônimos
+const STATUS_NORM={
+  'em execução':'EM EXECUÇÃO',
+  'em execucao':'EM EXECUÇÃO',
+  'finalizado':'FINALIZADO',
+  'penalidade':'PENALIDADE',
+  'em fase de contratação':'EM FASE DE CONTRATAÇÃO',
+  'em fase de contratacao':'EM FASE DE CONTRATAÇÃO',
+  'em fase inicial':'EM FASE INICIAL',
+  'gecca finalizar':'GECCA FINALIZAR',
+  'aguardando executor finalizar':'AG. EXECUTOR',
+  'executor - finalizar':'AG. EXECUTOR',
+  'ag. executor':'AG. EXECUTOR',
+  'empresa não quer renovar':'NÃO QUER RENOVAR',
+  'empresa nao quer renovar':'NÃO QUER RENOVAR'
+};
+function normStatus(v){
+  if(!v||v===''||v.toLowerCase()==='nan') return 'NÃO INFORMADO';
+  const k=v.toLowerCase().trim();
+  return STATUS_NORM[k]||v.toUpperCase().trim();
+}
+
+// Vigência
+function normVig(v){
+  if(!v||v===''||v.toLowerCase()==='nan') return 'Não Informada';
+  const s=v.toString().toLowerCase().trim();
+  if(s.includes('expirada')||s.includes('prazo ultrapassado')) return 'Expirada';
+  const n=parseInt(v);
+  if(!isNaN(n)){
+    if(n<=-46000) return 'Não Informada';  // fórmula Excel quebrada
+    if(n<0) return 'Expirada';
+    if(n===0) return 'Vence Hoje';
+    if(n>0) return 'Vigente';
+  }
+  return v;
+}
+
+const CHIP_CLASS={
+  'EM EXECUÇÃO':'ok','FINALIZADO':'fin','PENALIDADE':'red',
+  'GECCA FINALIZAR':'wrn','AG. EXECUTOR':'wrn',
+  'EM FASE INICIAL':'mt','EM FASE DE CONTRATAÇÃO':'nvy',
+  'NÃO QUER RENOVAR':'red','NÃO INFORMADO':'mt'
+};
+
+const fM=v=>{
+  if(!v||v===0) return'R$ 0';
+  if(v>=1e9) return'R$ '+(v/1e9).toFixed(2).replace('.',',')+'B';
+  if(v>=1e6) return'R$ '+(v/1e6).toFixed(2).replace('.',',')+'M';
+  if(v>=1e3) return'R$ '+(v/1e3).toFixed(1).replace('.',',')+'K';
+  return'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:0});
+};
+const fBRL=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+let ALL_ROWS=[];
+
+// ══════════════════════════════════════════════════════════════
+//  FILTRO DE LINHAS VÁLIDAS
+//  Descarta SOMENTE linhas totalmente vazias ou com ano inválido.
+//  Mantém linhas sem id_contrato se têm empresa+valor (caso 2026
+//  com CERRADO VIAGENS que está sem id mas é contrato válido)
+// ══════════════════════════════════════════════════════════════
+function cleanRows(rows){
+  let stats={total:rows.length,noano:0,vazias:0,anoInvalido:[],aceitas:0};
+  const out=rows.filter(r=>{
+    const id=col(r,'id_contrato');
+    const emp=col(r,'empresa');
+    const obj=col(r,'objeto');
+    const val=numCol(r,'valor_contrato');
+    const ano=col(r,'ano');
+
+    // Ano obrigatório e 4 dígitos
+    if(!ano){stats.noano++;return false;}
+    if(!/^\d{4}$/.test(ano)){
+      if(stats.anoInvalido.length<5) stats.anoInvalido.push(ano);
+      return false;
+    }
+
+    // Linha 100% vazia: sem id, empresa, objeto, e valor zero
+    if(!id&&!emp&&!obj&&val===0){stats.vazias++;return false;}
+
+    stats.aceitas++;
+    return true;
+  });
+  console.log('[cleanRows]',stats);
+  return out;
+}
+
+let CH={};
+function killCharts(){Object.values(CH).forEach(c=>{try{c.destroy()}catch(_){}});CH={};}
+
+function render(yr){
+  // Aplicar os 3 filtros: ano + tipo_instrumento + tipo_aquisicao
+  let src=ALL_ROWS;
+  if(yr!=='todos') src=src.filter(r=>col(r,'ano')===String(yr));
+  if(curInstr!=='todos') src=src.filter(r=>{
+    const inst=(col(r,'tipo_instrumento')||'').trim().toLowerCase();
+    return inst===curInstr.toLowerCase();
+  });
+  if(curAqu!=='todos') src=src.filter(r=>{
+    const aqu=(col(r,'tipo_aquisicao')||'').trim().toLowerCase();
+    return aqu===curAqu.toLowerCase();
+  });
+  killCharts();
+
+  let tot=0,sumCon=0,nExec=0,nExp=0,valExp=0,nPen=0,nGecca=0,nFase=0;
+  const stC={},mdC={},arV={},frV={},anV={},tpV={},inC={},vigC={};
+
+  src.forEach(r=>{
+    tot++;
+    const vcon=numCol(r,'valor_contrato');
+    const area=(col(r,'area_demandante')||'Não Informada').trim();
+    const forn=(col(r,'empresa')||'Não Informado').trim();
+    const status=normStatus(col(r,'status'));
+    const modal=normModal(col(r,'tipo_contratacao'));
+    const tipo=(col(r,'tipo_aquisicao')||'Não Informado').trim();
+    const instr=(col(r,'tipo_instrumento')||'Não Informado').trim();
+    const vig=normVig(col(r,'situacao_vigencia'));
+    const ano=col(r,'ano');
+
+    sumCon+=vcon;
+    if(status==='EM EXECUÇÃO') nExec++;
+    if(vig==='Expirada'){nExp++;valExp+=vcon;}
+    if(status==='PENALIDADE') nPen++;
+    if(status==='GECCA FINALIZAR'||status==='AG. EXECUTOR') nGecca++;
+    if(status==='EM FASE INICIAL'||status==='EM FASE DE CONTRATAÇÃO') nFase++;
+
+    stC[status]=(stC[status]||0)+1;
+    mdC[modal]=(mdC[modal]||0)+1;
+    // Área: sempre contabiliza (mesmo sem valor) para "Não Informada" aparecer
+    if(area&&area!==''){
+      arV[area]=(arV[area]||0)+vcon;
+    }
+    if(forn&&forn!==''&&vcon>0&&forn.length>1) frV[forn]=(frV[forn]||0)+vcon;
+    if(ano&&/^\d{4}$/.test(ano)) anV[ano]=(anV[ano]||0)+vcon;
+    if(tipo) tpV[tipo]=(tpV[tipo]||0)+vcon;
+    if(instr) inC[instr]=(inC[instr]||0)+1;
+    vigC[vig]=(vigC[vig]||0)+1;
+  });
+
+  // KPIs
+  document.getElementById('k-tot').textContent=tot;
+  document.getElementById('k-tot-s').textContent=`${tot} no período`;
+  document.getElementById('k-con').textContent=fM(sumCon);
+  document.getElementById('k-exec').textContent=nExec;
+  document.getElementById('k-exec-s').textContent=tot>0?`${Math.round(nExec/tot*100)}% da carteira`:'—';
+  document.getElementById('k-exp').textContent=nExp;
+  document.getElementById('k-exp-s').textContent=nExp>0?fM(valExp)+' em risco':'sem risco';
+  document.getElementById('k-pen').textContent=nPen;
+  document.getElementById('hd-tot').textContent=tot;
+  document.getElementById('hd-con').textContent=fM(sumCon);
+  document.getElementById('hd-exp').textContent=nExp;
+  document.getElementById('hd-exec').textContent=nExec;
+  document.getElementById('sub-st').textContent=`${tot} contratos no período`;
+  document.getElementById('a-exp').textContent=nExp;
+  document.getElementById('a-expv').textContent=nExp>0?fM(valExp)+' em risco':'Nenhum em risco';
+  document.getElementById('a-pen').textContent=nPen;
+  document.getElementById('a-gecca').textContent=nGecca;
+  document.getElementById('a-fase').textContent=nFase;
+
+  const opts=(ex={})=>({responsive:true,maintainAspectRatio:false,...ex});
+
+  // STATUS — paleta clara (navy escuro seria confundido com preto)
+  //          "NÃO INFORMADO" sempre em cinza neutro
+  const stK=Object.entries(stC).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const stPalette=['#4495D1','#3777BC','#2062AF','#90CEF1','#6b9fd4','#8AA3C2','#27AE60','#F39C12','#9B59B6','#E67E22'];
+  CH.st=new Chart(document.getElementById('cStatus'),{type:'doughnut',
+    data:{labels:stK.map(e=>e[0]),datasets:[{data:stK.map(e=>e[1]),
+      backgroundColor:stK.map(([k],i)=>k==='NÃO INFORMADO'?'#CBD8E8':stPalette[i%stPalette.length]),
+      borderColor:'#fff',borderWidth:3}]},
+    options:opts({cutout:'62%',plugins:{legend:{position:'right',labels:{boxWidth:9,padding:8,font:{size:10}}}}})
+  });
+
+  // MODALIDADE
+  const mdS=Object.entries(mdC).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  CH.md=new Chart(document.getElementById('cModal'),{type:'bar',
+    data:{labels:mdS.map(e=>e[0]),datasets:[{data:mdS.map(e=>e[1]),
+      backgroundColor:mdS.map((_,i)=>hex(PAL[i%PAL.length],'bb')),
+      borderColor:mdS.map((_,i)=>PAL[i%PAL.length]),borderWidth:1.5,borderRadius:4}]},
+    options:opts({indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:GC}},y:{grid:{display:false},ticks:{font:{size:10}}}}})
+  });
+
+  // ANUAL
+  const anS=Object.entries(anV).sort((a,b)=>a[0].localeCompare(b[0]));
+  CH.an=new Chart(document.getElementById('cAnual'),{type:'bar',
+    data:{labels:anS.map(e=>e[0]),datasets:[{data:anS.map(e=>e[1]),
+      backgroundColor:anS.map(e=>e[0]===String(yr)?hex(B.cl,'ee'):hex(B.navy,'99')),
+      borderColor:anS.map(e=>e[0]===String(yr)?B.cl:B.navy),
+      borderWidth:1.5,borderRadius:5}]},
+    options:opts({plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:GC},ticks:{callback:fmtR}}}})
+  });
+
+  // ÁREAS — mostra "Não Informada" em cinza quando houver
+  const arS=Object.entries(arV).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  CH.ar=new Chart(document.getElementById('cAreas'),{type:'bar',
+    data:{labels:arS.map(e=>e[0]),datasets:[{data:arS.map(e=>e[1]),
+      backgroundColor:arS.map((e,i)=>e[0]==='Não Informada'?hex('#CBD8E8','dd'):hex(PAL[i%PAL.length],'99')),
+      borderColor:arS.map((e,i)=>e[0]==='Não Informada'?'#8AA3C2':PAL[i%PAL.length]),
+      borderWidth:1.5,borderRadius:4}]},
+    options:opts({indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:GC},ticks:{callback:fmtR}},y:{grid:{display:false},ticks:{font:{size:10}}}}})
+  });
+
+  // FORNECEDORES
+  const frS=Object.entries(frV).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  CH.fr=new Chart(document.getElementById('cForn'),{type:'bar',
+    data:{labels:frS.map(e=>e[0].substring(0,40)),datasets:[{data:frS.map(e=>e[1]),
+      backgroundColor:hex(B.mc,'88'),borderColor:B.mc,borderWidth:1.5,borderRadius:4}]},
+    options:opts({indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:GC},ticks:{callback:fmtR}},y:{grid:{display:false},ticks:{font:{size:9.5}}}}})
+  });
+
+  // TIPO AQUISIÇÃO
+  const tpK=Object.keys(tpV);
+  const tpCols=['#4495D1','#3777BC','#90CEF1','#2062AF','#6b9fd4','#CBD8E8'];
+  CH.tp=new Chart(document.getElementById('cTipo'),{type:'doughnut',
+    data:{labels:tpK,datasets:[{data:tpK.map(k=>tpV[k]),
+      backgroundColor:tpK.map((k,i)=>k==='Não Informado'?'#CBD8E8':tpCols[i%tpCols.length]),
+      borderColor:'#fff',borderWidth:3}]},
+    options:opts({cutout:'58%',plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:8,font:{size:10}}}}})
+  });
+
+  // INSTRUMENTO
+  const inK=Object.keys(inC);
+  const inCols=['#4495D1','#3777BC','#90CEF1','#2062AF'];
+  CH.in=new Chart(document.getElementById('cInstr'),{type:'doughnut',
+    data:{labels:inK,datasets:[{data:inK.map(k=>inC[k]),
+      backgroundColor:inK.map((k,i)=>k==='Não Informado'?'#CBD8E8':inCols[i%inCols.length]),
+      borderColor:'#fff',borderWidth:3}]},
+    options:opts({cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:8,font:{size:10}}}}})
+  });
+
+  // VIGÊNCIA
+  const vigOrder=['Vigente','Expirada','Vence Hoje','Não Informada'];
+  const vigCols={Vigente:'#4495D1',Expirada:'#C0392B','Vence Hoje':'#A0610A','Não Informada':'#CBD8E8'};
+  const vigK=Object.keys(vigC).sort((a,b)=>vigOrder.indexOf(a)-vigOrder.indexOf(b));
+  CH.vig=new Chart(document.getElementById('cVig'),{type:'doughnut',
+    data:{labels:vigK,datasets:[{data:vigK.map(k=>vigC[k]),
+      backgroundColor:vigK.map(k=>vigCols[k]||'#3777BC'),
+      borderColor:'#fff',borderWidth:3}]},
+    options:opts({cutout:'55%',plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:8,font:{size:10}}}}})
+  });
+
+  // TABELA
+  const tblRows=[...src]
+    .filter(r=>numCol(r,'valor_contrato')>0)
+    .sort((a,b)=>numCol(b,'valor_contrato')-numCol(a,'valor_contrato'))
+    .slice(0,25);
+  document.getElementById('sub-tbl').textContent=
+    `${tblRows.length} maiores contratos · ${yr==='todos'?'todos os anos':yr}`;
+  document.getElementById('tbl').innerHTML=tblRows.map((r,i)=>{
+    const s=normStatus(col(r,'status'));
+    const cls=CHIP_CLASS[s]||'mt';
+    const emp=(col(r,'empresa')||'—');
+    const obj=(col(r,'objeto')||'—').substring(0,55);
+    const mod=normModal(col(r,'tipo_contratacao'));
+    return`<tr>
+      <td style="color:var(--mut);font-size:.68rem">${String(i+1).padStart(2,'0')}</td>
+      <td title="${emp}" style="font-weight:500">${emp}</td>
+      <td title="${col(r,'objeto')}" style="color:var(--mut)">${obj}</td>
+      <td><span style="color:var(--md);font-weight:600;font-size:.72rem">${col(r,'area_demandante')||'—'}</span></td>
+      <td style="font-family:'Raleway',sans-serif;font-weight:300">${col(r,'ano')||'—'}</td>
+      <td style="color:var(--mut)">${mod}</td>
+      <td style="color:var(--mut)">${col(r,'tipo_instrumento')||'—'}</td>
+      <td class="num">${fBRL(numCol(r,'valor_contrato'))}</td>
+      <td><span class="chip ${cls}">${s}</span></td>
+    </tr>`;
+  }).join('');
+
+  // DEBUG PANEL — exibe TODAS as linhas do filtro atual
+  if(window.location.search.includes('debug')){
+    document.getElementById('debug-panel').style.display='block';
+    const totalVal=src.reduce((a,r)=>a+numCol(r,'valor_contrato'),0);
+    const comValor=src.filter(r=>numCol(r,'valor_contrato')>0).length;
+    document.getElementById('debug-summary').innerHTML=
+      `<strong>Filtro:</strong> ${yr} · <strong>Linhas carregadas:</strong> ${src.length} · `+
+      `<strong>Com valor:</strong> ${comValor} · <strong>Soma:</strong> ${fBRL(totalVal)}`;
+    document.getElementById('debug-tbl').innerHTML=src.map((r,i)=>{
+      const v=numCol(r,'valor_contrato');
+      return `<tr>
+        <td>${i+1}</td>
+        <td style="max-width:180px">${col(r,'id_contrato')||'<em style="color:#c0392b">(vazio)</em>'}</td>
+        <td>${col(r,'fonte_aba')||'—'}</td>
+        <td><strong>${col(r,'ano')}</strong></td>
+        <td style="max-width:220px">${col(r,'empresa')||'—'}</td>
+        <td class="num" style="color:${v>0?'var(--md)':'#c0392b'}">${v>0?fBRL(v):'<em>(sem valor)</em>'}</td>
+        <td style="font-size:.65rem">${col(r,'status')||'—'}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+let curYr='todos';
+let curInstr='todos';
+let curAqu='todos';
+const yLabels={'todos':'Todos os anos'};
+const iLabels={'todos':'Todos instrumentos'};
+const aLabels={'todos':'Todas aquisições'};
+
+function updateFilterTag(){
+  // Atualizar labels dos botões dos dropdowns
+  const yLabel = curYr==='todos' ? 'Todos os anos' : `Ano ${curYr}`;
+  const iLabel = curInstr==='todos' ? 'Todos' : curInstr;
+  const aLabel = curAqu==='todos' ? 'Todos' : curAqu;
+
+  document.getElementById('dd-ano-label').textContent = yLabel;
+  document.getElementById('dd-ins-label').textContent = iLabel;
+  document.getElementById('dd-aqu-label').textContent = aLabel;
+
+  // Marcar botões como ativos quando há filtro selecionado
+  document.querySelector('#dd-ano .dd-btn').classList.toggle('active', curYr!=='todos');
+  document.querySelector('#dd-ins .dd-btn').classList.toggle('active', curInstr!=='todos');
+  document.querySelector('#dd-aqu .dd-btn').classList.toggle('active', curAqu!=='todos');
+
+  // Mostrar botão "Limpar filtros" se algum filtro está ativo
+  const anyActive = curYr!=='todos' || curInstr!=='todos' || curAqu!=='todos';
+  document.getElementById('dd-clear').style.display = anyActive ? 'block' : 'none';
+}
+
+function clearFilters(){
+  curYr='todos'; curInstr='todos'; curAqu='todos';
+  renderDropdownMenus();
+  updateFilterTag();
+  const d=document.getElementById('dash');
+  d.classList.remove('ani'); void d.offsetWidth; d.classList.add('ani');
+  render(curYr);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  DROPDOWNS
+// ══════════════════════════════════════════════════════════════
+
+function toggleDD(id){
+  const dd = document.getElementById(id);
+  const isOpen = dd.classList.contains('open');
+  closeAllDD();
+  if(!isOpen){
+    dd.classList.add('open');
+    // Foco automático no campo de busca, se houver
+    const input = dd.querySelector('.dd-search input');
+    if(input) setTimeout(()=>input.focus(), 50);
+  }
+}
+
+function closeAllDD(){
+  document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'));
+}
+
+// Fechar dropdown ao clicar fora
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.dd')) closeAllDD();
+});
+
+// Contar contratos por categoria (respeitando filtros DOS OUTROS dropdowns)
+function countByYear(yr){
+  return ALL_ROWS.filter(r=>{
+    if(yr!=='todos' && col(r,'ano')!==String(yr)) return false;
+    if(curInstr!=='todos' && (col(r,'tipo_instrumento')||'').trim().toLowerCase()!==curInstr.toLowerCase()) return false;
+    if(curAqu!=='todos' && (col(r,'tipo_aquisicao')||'').trim().toLowerCase()!==curAqu.toLowerCase()) return false;
+    return true;
+  }).length;
+}
+function countByInstr(inst){
+  return ALL_ROWS.filter(r=>{
+    if(curYr!=='todos' && col(r,'ano')!==String(curYr)) return false;
+    if(inst!=='todos' && (col(r,'tipo_instrumento')||'').trim().toLowerCase()!==inst.toLowerCase()) return false;
+    if(curAqu!=='todos' && (col(r,'tipo_aquisicao')||'').trim().toLowerCase()!==curAqu.toLowerCase()) return false;
+    return true;
+  }).length;
+}
+function countByAqu(aqu){
+  return ALL_ROWS.filter(r=>{
+    if(curYr!=='todos' && col(r,'ano')!==String(curYr)) return false;
+    if(curInstr!=='todos' && (col(r,'tipo_instrumento')||'').trim().toLowerCase()!==curInstr.toLowerCase()) return false;
+    if(aqu!=='todos' && (col(r,'tipo_aquisicao')||'').trim().toLowerCase()!==aqu.toLowerCase()) return false;
+    return true;
+  }).length;
+}
+
+// Variáveis populadas no init()
+let YEARS=[], INSTRS=[], AQUS=[];
+
+function renderDropdownMenus(){
+  // ── Ano ──
+  const anoMenu = document.getElementById('dd-ano-menu');
+  let html = `<div class="dd-item ${curYr==='todos'?'sel':''}" onclick="applyYear('todos')">Todos os anos<span class="dd-item-count">${countByYear('todos')}</span></div>`;
+  YEARS.forEach(y=>{
+    html += `<div class="dd-item ${curYr===y?'sel':''}" onclick="applyYear('${y}')">${y}<span class="dd-item-count">${countByYear(y)}</span></div>`;
+  });
+  anoMenu.innerHTML = html;
+
+  // ── Instrumento ──
+  const insMenu = document.getElementById('dd-ins-menu');
+  html = `<div class="dd-item ${curInstr==='todos'?'sel':''}" onclick="applyInstr('todos')">Todos<span class="dd-item-count">${countByInstr('todos')}</span></div>`;
+  INSTRS.forEach(i=>{
+    html += `<div class="dd-item ${curInstr===i?'sel':''}" onclick="applyInstr('${escapeStr(i)}')">${i}<span class="dd-item-count">${countByInstr(i)}</span></div>`;
+  });
+  insMenu.innerHTML = html;
+
+  // ── Aquisição ──
+  const aquMenu = document.getElementById('dd-aqu-menu');
+  html = `<div class="dd-item ${curAqu==='todos'?'sel':''}" onclick="applyAqu('todos')">Todos<span class="dd-item-count">${countByAqu('todos')}</span></div>`;
+  AQUS.forEach(a=>{
+    html += `<div class="dd-item ${curAqu===a?'sel':''}" onclick="applyAqu('${escapeStr(a)}')">${a}<span class="dd-item-count">${countByAqu(a)}</span></div>`;
+  });
+  aquMenu.innerHTML = html;
+}
+
+function escapeStr(s){return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+
+function applyInstr(inst){
+  if(inst===curInstr) {closeAllDD(); return;}
+  curInstr=inst;
+  closeAllDD();
+  renderDropdownMenus();
+  updateFilterTag();
+  const d=document.getElementById('dash');
+  d.classList.remove('ani'); void d.offsetWidth; d.classList.add('ani');
+  render(curYr);
+}
+
+function applyAqu(aqu){
+  if(aqu===curAqu) {closeAllDD(); return;}
+  curAqu=aqu;
+  closeAllDD();
+  renderDropdownMenus();
+  updateFilterTag();
+  const d=document.getElementById('dash');
+  d.classList.remove('ani'); void d.offsetWidth; d.classList.add('ani');
+  render(curYr);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  MODAL DE DETALHES — drill-down com filtros dinâmicos
+// ══════════════════════════════════════════════════════════════
+
+// Configuração dos modais: cada key define título, subtítulo e filtro
+const MODAL_CONFIG={
+  todos:{
+    titulo:'📋 Todos os Contratos',
+    sub:'Carteira completa no período selecionado',
+    filter:r=>true
+  },
+  execucao:{
+    titulo:'🟢 Contratos em Execução',
+    sub:'Contratos com status ativo de execução',
+    filter:r=>normStatus(col(r,'status'))==='EM EXECUÇÃO'
+  },
+  expirados:{
+    titulo:'⚠️ Vigências Expiradas',
+    sub:'Contratos com prazo de vigência ultrapassado',
+    filter:r=>normVig(col(r,'situacao_vigencia'))==='Expirada'
+  },
+  penalidade:{
+    titulo:'⚖️ Contratos com Penalidade',
+    sub:'Processos com penalidade ativa ou em análise',
+    filter:r=>normStatus(col(r,'status'))==='PENALIDADE'
+  },
+  gecca:{
+    titulo:'📋 Aguardando Finalização',
+    sub:'Contratos pendentes de ação do GECCA ou executor',
+    filter:r=>{const s=normStatus(col(r,'status'));return s==='GECCA FINALIZAR'||s==='AG. EXECUTOR';}
+  },
+  fase:{
+    titulo:'🔎 Em Fase Inicial ou de Contratação',
+    sub:'Contratos ainda em tramitação — sem execução ativa',
+    filter:r=>{const s=normStatus(col(r,'status'));return s==='EM FASE INICIAL'||s==='EM FASE DE CONTRATAÇÃO';}
+  },
+  venceHoje:{
+    titulo:'🔔 Contratos que Vencem Hoje',
+    sub:'Atenção: término de vigência previsto para hoje',
+    filter:r=>normVig(col(r,'situacao_vigencia'))==='Vence Hoje'
+  },
+  vigente:{
+    titulo:'✅ Contratos Vigentes',
+    sub:'Contratos com vigência em dia',
+    filter:r=>normVig(col(r,'situacao_vigencia'))==='Vigente'
+  }
+};
+
+function openModal(key,extra){
+  const cfg=MODAL_CONFIG[key];
+  let titulo,sub,filter;
+
+  if(cfg){
+    titulo=cfg.titulo; sub=cfg.sub; filter=cfg.filter;
+  } else if(extra){
+    // Drill-down dinâmico de gráfico (clique em fatia/barra)
+    titulo=extra.titulo; sub=extra.sub; filter=extra.filter;
+  } else return;
+
+  const src=(()=>{
+    let s=ALL_ROWS;
+    if(curYr!=='todos') s=s.filter(r=>col(r,'ano')===String(curYr));
+    if(curInstr!=='todos') s=s.filter(r=>{
+      const inst=(col(r,'tipo_instrumento')||'').trim().toLowerCase();
+      return inst===curInstr.toLowerCase();
+    });
+    if(curAqu!=='todos') s=s.filter(r=>{
+      const aqu=(col(r,'tipo_aquisicao')||'').trim().toLowerCase();
+      return aqu===curAqu.toLowerCase();
+    });
+    return s;
+  })();
+  const rows=src.filter(filter);
+
+  const totalValor=rows.reduce((a,r)=>a+numCol(r,'valor_contrato'),0);
+  const comValor=rows.filter(r=>numCol(r,'valor_contrato')>0).length;
+  const areasUnic=new Set(rows.map(r=>col(r,'area_demandante')).filter(a=>a)).size;
+  const fornUnic=new Set(rows.map(r=>col(r,'empresa')).filter(e=>e)).size;
+
+  document.getElementById('modal-t').textContent=titulo;
+  document.getElementById('modal-s').textContent=
+    `${sub} · ${curYr==='todos'?'Todos os anos':'Ano '+curYr}`;
+
+  // Stats no topo do modal
+  const stats=[
+    {l:'Contratos',v:rows.length},
+    {l:'Valor Total',v:fM(totalValor)},
+    {l:'Com Valor',v:`${comValor}/${rows.length}`},
+    {l:'Áreas Únicas',v:areasUnic},
+    {l:'Fornecedores',v:fornUnic}
+  ];
+  document.getElementById('modal-stats').innerHTML=stats.map(s=>`
+    <div class="modal-stat">
+      <div class="l">${s.l}</div>
+      <div class="v">${s.v}</div>
+    </div>`).join('');
+
+  // Conteúdo
+  const content=document.getElementById('modal-content');
+  if(rows.length===0){
+    content.innerHTML=`
+      <div class="modal-empty">
+        <div class="modal-empty-ic">📭</div>
+        <div><strong>Nenhum contrato encontrado</strong></div>
+        <div style="margin-top:4px;font-size:.72rem">Não há registros correspondentes no filtro selecionado</div>
+      </div>`;
+  } else {
+    // Ordenar por valor desc
+    const sorted=[...rows].sort((a,b)=>numCol(b,'valor_contrato')-numCol(a,'valor_contrato'));
+    content.innerHTML=`
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Empresa / Fornecedor</th>
+            <th>Objeto</th>
+            <th>Área</th>
+            <th>Ano</th>
+            <th>Modalidade</th>
+            <th>Valor (R$)</th>
+            <th>Status</th>
+            <th>Vigência</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sorted.map((r,i)=>{
+            const s=normStatus(col(r,'status'));
+            const vig=normVig(col(r,'situacao_vigencia'));
+            const cls=CHIP_CLASS[s]||'mt';
+            const vigCls=vig==='Expirada'?'red':(vig==='Vigente'?'ok':(vig==='Vence Hoje'?'wrn':'mt'));
+            const emp=col(r,'empresa')||'—';
+            const obj=(col(r,'objeto')||'—').substring(0,60);
+            const val=numCol(r,'valor_contrato');
+            return`<tr>
+              <td style="color:var(--mut);font-size:.65rem">${String(i+1).padStart(2,'0')}</td>
+              <td title="${emp}" style="font-weight:500">${emp}</td>
+              <td title="${col(r,'objeto')}" style="color:var(--mut)">${obj}</td>
+              <td><span style="color:var(--md);font-weight:600;font-size:.68rem">${col(r,'area_demandante')||'—'}</span></td>
+              <td style="font-family:'Raleway',sans-serif;font-weight:300">${col(r,'ano')||'—'}</td>
+              <td style="color:var(--mut);font-size:.68rem">${normModal(col(r,'tipo_contratacao'))}</td>
+              <td class="num">${val>0?fBRL(val):'<em style="color:var(--mut)">sem valor</em>'}</td>
+              <td><span class="chip ${cls}">${s}</span></td>
+              <td><span class="chip ${vigCls}">${vig}</span></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  const m=document.getElementById('modal');
+  m.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ESC fecha modal
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeModal();
+});
+
+// ══════════════════════════════════════════════════════════════
+//  CLIQUE EM GRÁFICOS — drill-down por categoria
+// ══════════════════════════════════════════════════════════════
+function handleChartClick(type,evt){
+  const canvas=evt.currentTarget.querySelector('canvas');
+  if(!canvas) return;
+  const chart=Chart.getChart(canvas);
+  if(!chart) return;
+
+  const points=chart.getElementsAtEventForMode(evt,'nearest',{intersect:true},false);
+  if(!points.length) return;
+
+  const idx=points[0].index;
+  const label=chart.data.labels[idx];
+
+  // Filtros dinâmicos por tipo de gráfico
+  const filterByChart={
+    status:{
+      titulo:`📊 Status: ${label}`,
+      sub:`Contratos com status "${label}"`,
+      filter:r=>normStatus(col(r,'status'))===label
+    },
+    modal:{
+      titulo:`📑 Modalidade: ${label}`,
+      sub:`Contratos na modalidade "${label}"`,
+      filter:r=>normModal(col(r,'tipo_contratacao'))===label
+    },
+    area:{
+      titulo:`🏛 Área: ${label}`,
+      sub:`Contratos da unidade demandante "${label}"`,
+      filter:r=>(col(r,'area_demandante')||'Não Informada')===label
+    },
+    forn:{
+      titulo:`🏢 Fornecedor: ${label}`,
+      sub:`Contratos da empresa "${label}"`,
+      filter:r=>{
+        const emp=(col(r,'empresa')||'').trim();
+        return emp===label||emp.substring(0,40)===label;
+      }
+    },
+    vig:{
+      titulo:`📅 Vigência: ${label}`,
+      sub:`Contratos com situação de vigência "${label}"`,
+      filter:r=>normVig(col(r,'situacao_vigencia'))===label
+    }
+  };
+
+  const cfg=filterByChart[type];
+  if(cfg) openModal(null,cfg);
+}
+
+
+function applyYear(yr){
+  if(yr===curYr) {closeAllDD(); return;}
+  curYr=yr;
+  closeAllDD();
+  renderDropdownMenus();
+  updateFilterTag();
+  const d=document.getElementById('dash');
+  d.classList.remove('ani'); void d.offsetWidth; d.classList.add('ani');
+  render(yr);
+}
+
+async function init(){
+  document.getElementById('loading').style.display='flex';
+  document.getElementById('dash').style.display='none';
+  document.getElementById('err').style.display='none';
+
+  const raw=CSV_DATA;
+
+  const {hdr,rows}=parseCSV(raw);
+  HDR=hdr;
+
+  const required=['id_contrato','ano','status','valor_contrato','empresa'];
+  const missing=required.filter(c=>!HDR.includes(c));
+  if(missing.length>0){
+    document.getElementById('loading').style.display='none';
+    document.getElementById('err-detail').innerHTML=
+      `Colunas esperadas não encontradas: <code>${missing.join(', ')}</code><br>
+       Colunas detectadas: <code style="font-size:.7rem">${HDR.slice(0,10).join(', ')}…</code>`;
+    document.getElementById('err').style.display='block';
+    return;
+  }
+
+  ALL_ROWS=cleanRows(rows);
+
+  if(ALL_ROWS.length===0){
+    document.getElementById('loading').style.display='none';
+    document.getElementById('err-detail').textContent=
+      `CSV carregado com ${rows.length} linhas, mas nenhuma válida após limpeza.`;
+    document.getElementById('err').style.display='block';
+    return;
+  }
+
+  const anos=[...new Set(ALL_ROWS.map(r=>col(r,'ano')).filter(a=>/^\d{4}$/.test(a)))].sort();
+  YEARS = anos;
+
+  // ── Tipo de instrumento (dinâmico) ──
+  const instrSet=new Map();
+  ALL_ROWS.forEach(r=>{
+    const v=(col(r,'tipo_instrumento')||'').trim();
+    if(!v) return;
+    const k=v.toLowerCase();
+    if(!instrSet.has(k)) instrSet.set(k,v.replace(/\s+/g,' '));
+  });
+  INSTRS = [...instrSet.values()].sort();
+
+  // ── Tipo de aquisição (dinâmico) ──
+  const aquSet=new Map();
+  ALL_ROWS.forEach(r=>{
+    const v=(col(r,'tipo_aquisicao')||'').trim();
+    if(!v) return;
+    const k=v.toLowerCase();
+    if(!aquSet.has(k)) aquSet.set(k,v.replace(/\s+/g,' '));
+  });
+  AQUS = [...aquSet.values()].sort();
+
+  // Renderizar dropdowns
+  renderDropdownMenus();
+  updateFilterTag();
+
+  const anoStr=anos.join(', ');
+  document.getElementById('hdsub').textContent=
+    `Universidade do Distrito Federal · Painel Executivo · ${ALL_ROWS.length} contratos · ${anos.length} anos (${anoStr})`;
+
+  document.getElementById('loading').style.display='none';
+  document.getElementById('dash').style.display='block';
+  render('todos');
+}
+
+init();
+</script>
+</body>
+</html>
